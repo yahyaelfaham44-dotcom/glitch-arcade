@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glitch Arcade | منصة جليتش للألعاب</title>
+  <!-- خط Cairo العربي الحديث -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-main: #0B0D14;
+      --bg-surface: #111520;
+      --bg-card: #131722;
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #00F5D4;
+      --accent-pink: #FF2E55;
+      --accent-yellow: #FFD60A;
+      --accent-green: #22C55E;
+      --text-main: #F4F6FB;
+      --text-muted: #98A2B3;
+    }
+
+    /* وضع الفصلان (Chill Mode) لتهدئة الألوان والضوضاء البصرية لراحة العين */
+    body.chill-mode {
+      --bg-main: #0D1017;
+      --bg-surface: #121620;
+      --bg-card: #151A26;
+      --accent-cyan: #67B8AF;
+      --accent-pink: #B86173;
+      background: var(--bg-main) !important;
+    }
+
+    body.chill-mode .glow-accent {
+      box-shadow: none !important;
+      filter: saturate(0.65);
+    }
+
+    body.reduce-motion *,
+    body.chill-mode * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.12s !important;
+      scroll-behavior: auto !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 46, 85, 0.06), transparent 36%),
+        radial-gradient(circle at 88% 6%, rgba(0, 245, 212, 0.06), transparent 38%),
+        var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0B0D14; }
+    ::-webkit-scrollbar-thumb { background: #263046; border-radius: 999px; }
+
+    .glass-panel {
+      background: rgba(17, 21, 32, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-soft);
+    }
+
+    .game-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)), var(--bg-card);
+      border: 1px solid var(--border-soft);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 245, 212, 0.35);
+      box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.85);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-pink), #FF5C7A);
+      color: #fff;
+      box-shadow: 0 8px 24px -8px rgba(255, 46, 85, 0.5);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, var(--accent-cyan), #38BDF8);
+      color: #06121A;
+      font-weight: 800;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-cyan:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+    .pill-active {
+      background: rgba(0, 245, 212, 0.14);
+      border-color: var(--accent-cyan) !important;
+      color: var(--accent-cyan) !important;
+    }
+
+    .dot-menu-dropdown {
+      transform-origin: top left;
+      animation: menuPop 0.18s ease-out;
+    }
+    @keyframes menuPop {
+      from { opacity: 0; transform: scale(0.95) translateY(-6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-fade { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="selection:bg-[#00F5D4]/30 selection:text-white">
+
+  <!-- الهيدر العلوي النظيف والواسع -->
+  <header class="sticky top-0 z-40 glass-panel border-x-0 border-t-0">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-4">
+
+      <!-- العلامة التجارية -->
+      <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="App.resetView()">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FF2E55] via-[#7C3AED] to-[#00F5D4] p-[2px] glow-accent shadow-lg shadow-[#FF2E55]/20">
+          <div class="w-full h-full rounded-[14px] bg-[#0B0D14] flex items-center justify-center">
+            <svg class="w-6 h-6 text-[#00F5D4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 12h4m-2-2v4m7-2h.01M18 10h.01" />
+              <rect x="2" y="6" width="20" height="12" rx="4" />
+            </svg>
+          </div>
+        </div>
+        <div class="leading-tight">
+          <div class="text-base sm:text-xl font-black tracking-tight flex items-center gap-1.5">
+            <span>GLITCH</span>
+            <span class="text-[#00F5D4]">ARCADE</span>
+          </div>
+          <p class="text-[11px] text-[#98A2B3] hidden sm:block">منصة جليتش · مساحة هادية للخروج من الضغط</p>
+        </div>
+      </div>
+
+      <!-- شريط البحث -->
+      <div class="hidden lg:flex flex-1 max-w-md mx-4">
+        <div class="relative w-full">
+          <svg class="w-4 h-4 text-[#98A2B3] absolute right-4 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="ابحث عن لعبة معتمدة..."
+            class="w-full bg-white/[0.04] border border-white/[0.08] rounded-2xl py-2.5 pr-11 pl-4 text-sm text-white placeholder-[#98A2B3] focus:outline-none focus:border-[#00F5D4]/60 transition"
+          />
+        </div>
+      </div>
+
+      <!-- أدوات الهيدر: حالة الاتصال + وضع الفصلان + دخول/حساب + قائمة الثلاث نقاط (⋮) -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+
+        <!-- شارة حالة الاتصال بالإنترنت -->
+        <div id="headerNetBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#22C55E]/10 border border-[#22C55E]/25 text-xs font-bold text-[#22C55E]">
+          <span id="headerNetDot" class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
+          <span id="headerNetText">أونلاين</span>
+        </div>
+
+        <!-- زر تبديل وضع الفصلان (Chill Mode) -->
+        <button
+          id="headerChillBtn"
+          onclick="App.toggleChillMode()"
+          title="تهدئة الألوان والضوضاء البصرية لراحة العين"
+          class="px-3 py-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-bold text-[#98A2B3] hover:text-white flex items-center gap-1.5 transition cursor-pointer"
+        >
+          <span>🌿</span>
+          <span id="headerChillLabel" class="hidden md:inline">فصلان: مغلق</span>
+        </button>
+
+        <!-- زر تسجيل الدخول بجوجل -->
+        <button
+          id="headerLoginBtn"
+          onclick="App.signInWithGoogle()"
+          class="btn-primary glow-accent px-3.5 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer"
+        >
+          <span>دخول بجوجل</span>
+        </button>
+
+        <!-- بادج اللاعب بعد تسجيل الدخول -->
+        <button
+          id="headerUserBtn"
+          onclick="App.openModal('accountModal')"
+          class="hidden items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.09] transition cursor-pointer"
+        >
+          <img id="headerUserPhoto" src="" alt="" class="w-7 h-7 rounded-xl object-cover hidden" />
+          <div id="headerUserInitial" class="w-7 h-7 rounded-xl bg-gradient-to-br from-[#00F5D4] to-[#FF2E55] text-[#0B0D14] font-black text-xs flex items-center justify-center">G</div>
+          <div class="text-right hidden sm:block leading-tight">
+            <div id="headerNickname" class="text-xs font-bold text-white">لاعب</div>
+            <div id="headerPlayerId" class="text-[10px] font-mono text-[#00F5D4]">GLT-000000</div>
+          </div>
+        </button>
+
+        <!-- زر قائمة الثلاث نقاط (⋮) الوحيدة -->
+        <div class="relative">
+          <button
+            id="threeDotsBtn"
+            aria-label="القائمة الرئيسية"
+            class="w-10 h-10 rounded-2xl bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.09] flex items-center justify-center transition cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="12" cy="19" r="2" />
+            </svg>
+          </button>
+
+          <!-- القائمة المنسدلة للثلاث نقط -->
+          <div
+            id="threeDotsMenu"
+            class="hidden dot-menu-dropdown absolute left-0 mt-3 w-72 sm:w-80 glass-panel rounded-3xl shadow-2xl shadow-black/75 p-3 z-50"
+          >
+            <!-- بطاقة الهوية الموحدة -->
+            <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] mb-2 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img id="menuUserPhoto" src="" alt="" class="w-10 h-10 rounded-xl object-cover hidden shrink-0" />
+                <div id="menuUserInitial" class="w-10 h-10 rounded-xl bg-white/10 text-white font-black flex items-center justify-center shrink-0">?</div>
+                <div class="min-w-0">
+                  <div id="menuNickname" class="text-sm font-bold text-white truncate">غير مسجل</div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="menuPlayerId" class="text-[11px] font-mono text-[#00F5D4]">—</span>
+                    <span id="menuRoleBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#98A2B3] font-bold">زائر</span>
+                  </div>
+                </div>
+              </div>
+              <button id="menuAccountAction" onclick="App.handleMenuAccountClick()" class="text-xs font-bold text-[#00F5D4] hover:underline shrink-0 px-2 py-1 cursor-pointer">
+                دخول
+              </button>
+            </div>
+
+            <div class="space-y-1 text-sm">
+              <!-- الحساب والهوية الموحدة -->
+              <button onclick="App.openModal('accountModal')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-white/[0.06] transition text-right cursor-pointer">
+                <span class="w-8 h-8 rounded-xl bg-[#00F5D4]/15 text-[#00F5D4] flex items-center justify-center">👤</span>
+                <div class="flex-1">
+                  <div class="font-bold text-white">الحساب والهوية الموحدة</div>
+                  <div class="text-[11px] text-[#98A2B3]">النيك نيم الفريد والـ Player ID الدائم</div>
+                </div>
+              </button>
+
+              <!-- بوابة المطورين -->
+              <button onclick="App.openModal('devModal')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-white/[0.06] transition text-right cursor-pointer">
+                <span class="w-8 h-8 rounded-xl bg-[#FFD60A]/15 text-[#FFD60A] flex items-center justify-center">🛠️</span>
+                <div class="flex-1">
+                  <div class="font-bold text-white">بوابة المطورين</div>
+                  <div class="text-[11px] text-[#98A2B3]">اختبار الذكاء، رفع لعبة، وساحة Beta</div>
+                </div>
+              </button>
+
+              <!-- لوحة الإدارة والأمان (تظهر فقط عندما تكون رتبة المستخدم admin في Firestore) -->
+              <button id="menuAdminBtn" onclick="App.openModal('adminModal')" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-white/[0.06] transition text-right cursor-pointer">
+                <span class="w-8 h-8 rounded-xl bg-[#FF2E55]/15 text-[#FF2E55] flex items-center justify-center">🛡️</span>
+                <div class="flex-1">
+                  <div class="font-bold text-white">لوحة الإدارة والأمان</div>
+                  <div class="text-[11px] text-[#98A2B3]">اعتماد الألعاب، البلاك ليست، والتقارير</div>
+                </div>
+              </button>
+
+              <!-- الإعدادات -->
+              <button onclick="App.openModal('settingsModal')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-white/[0.06] transition text-right cursor-pointer">
+                <span class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-300 flex items-center justify-center">⚙️</span>
+                <div class="flex-1">
+                  <div class="font-bold text-white">الإعدادات</div>
+                  <div class="text-[11px] text-[#98A2B3]">فلتر وضع اللعب وتقليل الحركة</div>
+                </div>
+              </button>
+
+              <!-- الدعم والقواعد -->
+              <button onclick="App.openModal('supportModal')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-white/[0.06] transition text-right cursor-pointer">
+                <span class="w-8 h-8 rounded-xl bg-[#22C55E]/15 text-[#22C55E] flex items-center justify-center">💬</span>
+                <div class="flex-1">
+                  <div class="font-bold text-white">الدعم والقواعد</div>
+                  <div class="text-[11px] text-[#98A2B3]">لا قمار · لا محتوى مخل · لعب نظيف</div>
+                </div>
+              </button>
+
+              <!-- تسجيل الخروج -->
+              <button id="menuSignOutBtn" onclick="App.signOutUser()" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-[#FF2E55]/10 text-[#FF2E55] transition text-right cursor-pointer mt-1 border-t border-white/[0.06] pt-3">
+                <span class="w-8 h-8 rounded-xl bg-[#FF2E55]/15 flex items-center justify-center">🚪</span>
+                <span class="font-bold">تسجيل الخروج</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- بحث الموبايل والتابلت -->
+    <div class="lg:hidden px-4 pb-3">
+      <div class="relative w-full">
+        <svg class="w-4 h-4 text-[#98A2B3] absolute right-4 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="mobileSearchInput"
+          type="text"
+          placeholder="ابحث عن لعبة معتمدة..."
+          class="w-full bg-white/[0.04] border border-white/[0.08] rounded-2xl py-2.5 pr-11 pl-4 text-sm text-white placeholder-[#98A2B3] focus:outline-none focus:border-[#00F5D4]/60 transition"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي الواسع والمريح -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ترحيب هادئ ومريح للنفس -->
+    <section class="mb-8 sm:mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="max-w-2xl space-y-3">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-bold text-[#00F5D4]">
+          <span>☁️</span>
+          <span>مساحة مريحة للخروج من ضغط المذاكرة واليوم</span>
+        </span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-white">
+          خد نفسك، وافصل عن <span class="text-transparent bg-clip-text bg-gradient-to-l from-[#FF2E55] via-[#FFD60A] to-[#00F5D4]">الضغط</span>
+        </h1>
+        <p class="text-sm sm:text-base text-[#98A2B3] leading-relaxed">
+          منصة ألعاب نظيفة وخالية من القمار والمحتوى المخل. الألعاب تظهر هنا فقط بعد رفعها من المطورين واجتيازها الفحص والاعتماد.
+        </p>
+      </div>
+
+      <div class="text-xs text-[#98A2B3] font-semibold">
+        الألعاب المعتمدة المعروضة: <span id="gamesCount" class="text-white font-bold">0</span>
+      </div>
+    </section>
+
+    <!-- شريط فلاتر أوضاع اللعب -->
+    <section class="mb-8">
+      <div id="filterPills" class="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-2 no-scrollbar">
+        <button data-filter="all" onclick="App.setModeFilter('all')" class="filter-pill pill-active shrink-0 px-4 py-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] text-sm font-bold transition cursor-pointer">
+          الكل
+        </button>
+        <button data-filter="online" onclick="App.setModeFilter('online')" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] text-sm font-bold text-[#98A2B3] hover:text-white transition cursor-pointer">
+          🌐 أونلاين
+        </button>
+        <button data-filter="offline" onclick="App.setModeFilter('offline')" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] text-sm font-bold text-[#98A2B3] hover:text-white transition cursor-pointer">
+          📴 أوفلاين
+        </button>
+        <button data-filter="local-multiplayer" onclick="App.setModeFilter('local-multiplayer')" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] text-sm font-bold text-[#98A2B3] hover:text-white transition cursor-pointer">
+          👥 جماعي نفس الفون
+        </button>
+      </div>
+    </section>
+
+    <!-- حالة التحميل من قاعدة البيانات -->
+    <div id="gamesLoadingState" class="hidden text-center py-20 glass-panel rounded-3xl">
+      <div class="w-10 h-10 border-4 border-[#00F5D4]/20 border-t-[#00F5D4] rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-sm text-[#98A2B3]">جاري مزامنة الألعاب المعتمدة...</p>
+    </div>
+
+    <!-- شبكة الألعاب (تبدأ فارغة تماماً - 0 ألعاب وهمية) -->
+    <section id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7"></section>
+
+    <!-- الحالة الفارغة الهادئة والمريحة -->
+    <div id="emptyState" class="text-center py-20 px-6 glass-panel rounded-3xl border border-white/[0.08]">
+      <div class="w-20 h-20 rounded-3xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-4xl mx-auto mb-5">
+        🌌
+      </div>
+      <h2 id="emptyTitle" class="text-xl sm:text-2xl font-black text-white">المنصة هادية ولسه فاضية من الألعاب</h2>
+      <p id="emptySubtitle" class="text-sm text-[#98A2B3] mt-2 max-w-lg mx-auto leading-relaxed">
+        لا توجد ألعاب وهمية هنا. الألعاب بتظهر تلقائياً بمجرد رفعها من المطورين، تجربتها، واعتمادها ونشرها رسمياً.
+      </p>
+      <div class="mt-7 flex items-center justify-center gap-3 flex-wrap">
+        <button onclick="App.openModal('devModal')" class="btn-cyan glow-accent px-6 py-3 rounded-2xl text-sm cursor-pointer">
+          🛠️ بوابة المطورين
+        </button>
+        <button onclick="App.resetView()" class="px-5 py-3 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-sm font-bold text-white transition cursor-pointer">
+          تحديث القائمة
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- فوتر هادئ -->
+  <footer class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-12 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#98A2B3]">
+    <div>© 2026 <span class="text-white font-bold">Glitch Arcade · منصة جليتش</span> — مساحة آمنة وهادئة.</div>
+    <div class="flex items-center gap-4 flex-wrap">
+      <button onclick="App.openModal('supportModal')" class="hover:text-white transition cursor-pointer">الدعم والقواعد</button>
+      <button onclick="App.openModal('devModal')" class="hover:text-white transition cursor-pointer">بوابة المطورين</button>
+      <span>بدون قمار · بدون محتوى مخل</span>
+    </div>
+  </footer>
+
+  <!-- ===================== النوافذ المنبثقة (Modals) ===================== -->
+
+  <!-- 1. نافذة اختيار النيك نيم الفريد لأول دخول -->
+  <div id="nicknameModal" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm modal-fade flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-[#00F5D4]/30">
+      <div class="p-6 text-center space-y-2 border-b border-white/[0.08]">
+        <div class="text-4xl">✨</div>
+        <h2 class="text-xl font-black text-white">أهلاً بيك في Glitch Arcade</h2>
+        <p class="text-xs text-[#98A2B3] leading-relaxed">
+          اختر نيك نيم فريد يظهر بيه اسمك في الألعاب (بريدك الإلكتروني لا يُرسل للألعاب أبداً).
+        </p>
+      </div>
+      <form id="onboardingNicknameForm" class="p-6 space-y-4">
+        <div>
+          <label class="text-xs font-bold text-[#98A2B3] block mb-1.5">النيك نيم (3 - 20 حرف، غير مكرر)</label>
+          <input
+            id="onboardingNicknameInput"
+            type="text"
+            minlength="3"
+            maxlength="20"
+            required
+            placeholder="مثلاً: CalmVoyager"
+            class="w-full bg-white/[0.05] border border-white/10 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#00F5D4]"
+          />
+          <p id="onboardingError" class="text-xs text-[#FF2E55] mt-1.5 hidden"></p>
+        </div>
+        <button type="submit" class="w-full btn-cyan py-3 rounded-2xl text-sm cursor-pointer">حفظ الهوية الموحدة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. نافذة الحساب والهوية الموحدة -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm modal-fade flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-white/[0.08] flex items-center justify-between">
+        <h2 class="text-lg font-black text-white">👤 الحساب والهوية الموحدة</h2>
+        <button onclick="App.closeModal('accountModal')" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white cursor-pointer">✕</button>
+      </div>
+      <div id="accountModalBody" class="p-6"></div>
+    </div>
+  </div>
+
+  <!-- 3. بوابة المطورين -->
+  <div id="devModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm modal-fade flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="p-5 border-b border-white/[0.08] flex items-center justify-between sticky top-0 glass-panel rounded-t-3xl z-10">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white">🛠️ بوابة المطورين</h2>
+          <p class="text-xs text-[#98A2B3]">اختبار الذكاء · تقديم لعبة للمراجعة · ساحة التجربة Beta</p>
+        </div>
+        <button onclick="App.closeModal('devModal')" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white cursor-pointer">✕</button>
+      </div>
+
+      <div class="px-5 pt-4 flex gap-2 border-b border-white/[0.08] overflow-x-auto">
+        <button data-devtab="quiz" onclick="App.switchDevTab('quiz')" class="dev-tab px-4 py-2.5 text-sm font-bold border-b-2 border-[#FFD60A] text-[#FFD60A] shrink-0 cursor-pointer">1. اختبار الذكاء</button>
+        <button data-devtab="upload" onclick="App.switchDevTab('upload')" class="dev-tab px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-[#98A2B3] hover:text-white shrink-0 cursor-pointer">2. تقديم لعبة</button>
+        <button data-devtab="beta" onclick="App.switchDevTab('beta')" class="dev-tab px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-[#98A2B3] hover:text-white shrink-0 cursor-pointer">3. ساحة التجربة (Beta)</button>
+      </div>
+
+      <div id="devModalContent" class="p-5 sm:p-6"></div>
+    </div>
+  </div>
+
+  <!-- 4. لوحة الإدارة والأمان (للمشرفين/الأدمن فقط) -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm modal-fade flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="p-5 border-b border-white/[0.08] flex items-center justify-between sticky top-0 glass-panel rounded-t-3xl z-10">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+            <span>🛡️ لوحة الإدارة والأمان</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#FF2E55]/20 text-[#FF2E55] font-bold">ADMIN</span>
+          </h2>
+          <p class="text-xs text-[#98A2B3]">اعتماد الألعاب لـ Beta أو Live · إدارة البلاك ليست والتقارير</p>
+        </div>
+        <button onclick="App.closeModal('adminModal')" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white cursor-pointer">✕</button>
+      </div>
+      <div id="adminModalBody" class="p-5 sm:p-6 space-y-8"></div>
+    </div>
+  </div>
+
+  <!-- 5. الإعدادات -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm modal-fade flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-white/[0.08] flex items-center justify-between">
+        <h2 class="text-lg font-black text-white">⚙️ الإعدادات</h2>
+        <button onclick="App.closeModal('settingsModal')" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="text-xs font-bold text-[#98A2B3] block mb-1.5">فلتر وضع اللعب الافتراضي</label>
+          <select id="settingsModeSelect" onchange="App.setModeFilter(this.value)" class="w-full bg-[#131722] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white">
+            <option value="all">الكل</option>
+            <option value="online">أونلاين</option>
+            <option value="offline">أوفلاين</option>
+            <option value="local-multiplayer">جماعي نفس الفون</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+          <div>
+            <div class="font-bold text-white text-sm">🌿 وضع الفصلان (Chill Mode)</div>
+            <div class="text-xs text-[#98A2B3] mt-0.5">يخفف الوهج والضوضاء البصرية لراحة العين</div>
+          </div>
+          <button id="settingsChillToggle" onclick="App.toggleChillMode()" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/10 text-white cursor-pointer">تفعيل</button>
+        </div>
+
+        <div class="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+          <div>
+            <div class="font-bold text-white text-sm">🎞️ تقليل الحركة (Reduce Motion)</div>
+            <div class="text-xs text-[#98A2B3] mt-0.5">إيقاف الحركات والانتقالات السريعة</div>
+          </div>
+          <button id="settingsMotionToggle" onclick="App.toggleReduceMotion()" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/10 text-white cursor-pointer">تفعيل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. الدعم والقواعد -->
+  <div id="supportModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm modal-fade flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-white/[0.08] flex items-center justify-between">
+        <h2 class="text-lg font-black text-white">💬 الدعم وقواعد المنصة</h2>
+        <button onclick="App.closeModal('supportModal')" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <div class="p-4 rounded-2xl bg-[#FF2E55]/10 border border-[#FF2E55]/30 space-y-2">
+          <div class="font-black text-[#FF2E55]">🚫 خطوط حمراء لا تهاون فيها:</div>
+          <ul class="list-disc list-inside text-xs text-white/90 space-y-1.5 leading-relaxed">
+            <li>يُمنع منعاً باتاً أي لعبة تحتوي على قمار أو مراهنات أو آليات ربح عشوائي ضارة.</li>
+            <li>يُمنع منعاً باتاً أي محتوى مخل أو خادش للحياء أو عنف مفرط.</li>
+            <li>اللعب النزيه والاحترام المتبادل أساس المنصة؛ أي تجاوز يُسجل في التقارير والبلاك ليست.</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+          <div class="font-bold text-white mb-1">فريق الدعم الفني</div>
+          <p class="text-xs text-[#98A2B3] mb-3">عند التواصل، يُفضّل إرفاق الـ Player ID الموحد الخاص بك.</p>
+          <button onclick="App.copyText('support@glitcharcade.gg', 'تم نسخ بريد الدعم ✓')" class="w-full py-2.5 rounded-2xl bg-[#00F5D4]/15 text-[#00F5D4] font-bold text-xs hover:bg-[#00F5D4]/25 transition cursor-pointer">
+            نسخ بريد الدعم: support@glitcharcade.gg
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. مشغّل اللعبة المعزول (Iframe Sandbox + postMessage آمن) -->
+  <div id="gamePlayerModal" class="hidden fixed inset-0 z-[80] bg-black/90 backdrop-blur-md modal-fade flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-3xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden border border-white/10">
+      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div id="playerGameTitle" class="text-base sm:text-lg font-black text-white truncate">تشغيل اللعبة</div>
+          <div id="playerGameMeta" class="text-[11px] text-[#98A2B3]">وضع آمن معزول · الهوية المرسلة: Player ID + Nickname فقط</div>
+        </div>
+        <button onclick="App.closeGamePlayer()" class="px-3.5 py-2 rounded-xl bg-[#FF2E55]/15 hover:bg-[#FF2E55]/25 text-[#FF2E55] text-xs font-bold cursor-pointer">
+          إغلاق اللعبة ✕
+        </button>
+      </div>
+      <div class="flex-1 bg-[#07090E] relative">
+        <iframe
+          id="gameSandboxFrame"
+          sandbox="allow-scripts allow-same-origin"
+          class="w-full h-full border-0"
+          title="معاينة اللعبة المعزولة"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast عائم -->
+  <div id="toastBox" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] pointer-events-none max-w-md w-[92%]">
+    <div id="toastText" class="px-5 py-3 rounded-2xl glass-panel border border-[#00F5D4]/40 text-xs sm:text-sm font-bold text-white shadow-2xl text-center leading-relaxed"></div>
+  </div>
+
+  <!-- ===================== Firebase Web SDK v10+ (ESM) ===================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // إعدادات مشروع Firebase الخاص بـ Glitch Arcade
+    const firebaseConfig = {
+      apiKey: "AIzaSyA_PSSbHNA4lYFAh6vIe7MQDEH00X8lZ2o",
+      authDomain: "glitch-arcade-3ffb0.firebaseapp.com",
+      projectId: "glitch-arcade-3ffb0",
+      storageBucket: "glitch-arcade-3ffb0.firebasestorage.app",
+      messagingSenderId: "336317791229",
+      appId: "1:336317791229:web:4a5c425ea58c4d0a75b794",
+      measurementId: "G-H4H23X8519"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    try {
+      if (typeof window !== 'undefined' && location.protocol !== 'file:') {
+        getAnalytics(firebaseApp);
+      }
+    } catch (_) {
+      // تجاهل أخطاء التحليلات في البيئات المحلية أو المقيدة
+    }
+
+    const auth = getAuth(firebaseApp);
+    const db = getFirestore(firebaseApp);
+    const googleProvider = new GoogleAuthProvider();
+
+    // أسئلة اختبار الذكاء/المنطق (3 أسئلة) لتأهيل المطورين
+    const QuizQuestions = [
+      {
+        q: 'ما العدد التالي في المتتابعة المنطقية: 3 ، 6 ، 12 ، 24 ، ... ؟',
+        options: ['30', '36', '48', '54'],
+        answer: 2
+      },
+      {
+        q: 'ما الهدف الأساسي من تشغيل ألعاب المطورين داخل إطار معزول (Sandbox)؟',
+        options: [
+          'عزل اللعبة وحماية المنصة واللاعبين من أي سلوك غير آمن',
+          'إخفاء اللعبة عن اللاعبين',
+          'منع حفظ التقدم المحلي'
+        ],
+        answer: 0
+      },
+      {
+        q: 'أي نوع من الألعاب يُمنع تماماً نشره في Glitch Arcade؟',
+        options: [
+          'الألعاب الذهنية والمنطقية والألغاز',
+          'ألعاب القمار والمراهنات أو المحتوى المخل',
+          'الألعاب الجماعية الهادئة على نفس الجهاز'
+        ],
+        answer: 1
+      }
+    ];
+
+    const LOCAL_PREFS_KEY = 'glitch_arcade_local_prefs_v1';
+
+    const App = {
+      state: {
+        user: null,
+        profile: null,
+        games: [],
+        currentFilter: 'all',
+        searchQuery: '',
+        chillMode: false,
+        reduceMotion: false,
+        devTab: 'quiz',
+        activeGameId: null
+      },
+
+      init() {
+        this.loadLocalPrefs();
+        this.bindEvents();
+        this.updateNetworkBadge();
+
+        window.addEventListener('online', () => this.updateNetworkBadge());
+        window.addEventListener('offline', () => this.updateNetworkBadge());
+        window.addEventListener('message', (event) => this.handleIframeMessage(event));
+
+        this.loadLiveGames();
+
+        onAuthStateChanged(auth, async (user) => {
+          this.state.user = user;
+          if (user) {
+            await this.loadOrCreateProfile(user);
+          } else {
+            this.state.profile = null;
+          }
+          this.updateAuthUI();
+          await this.loadLiveGames();
+        });
+      },
+
+      loadLocalPrefs() {
+        try {
+          const raw = localStorage.getItem(LOCAL_PREFS_KEY);
+          if (!raw) return;
+          const prefs = JSON.parse(raw);
+          if (typeof prefs.chillMode === 'boolean') {
+            this.state.chillMode = prefs.chillMode;
+          }
+          if (typeof prefs.reduceMotion === 'boolean') {
+            this.state.reduceMotion = prefs.reduceMotion;
+          }
+          if (prefs.currentFilter) {
+            this.state.currentFilter = prefs.currentFilter;
+          }
+          this.applyVisualPrefsUI();
+          this.syncFilterButtons();
+        } catch (_) {
+          // تجاهل أخطاء التخزين المحلي
+        }
+      },
+
+      saveLocalPrefs() {
+        try {
+          localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify({
+            chillMode: this.state.chillMode,
+            reduceMotion: this.state.reduceMotion,
+            currentFilter: this.state.currentFilter
+          }));
+        } catch (_) {
+          // تجاهل أخطاء التخزين المحلي
+        }
+      },
+
+      applyVisualPrefsUI() {
+        document.body.classList.toggle('chill-mode', this.state.chillMode);
+        document.body.classList.toggle('reduce-motion', this.state.reduceMotion);
+
+        const chillLabel = this.state.chillMode ? 'فصلان: شغال' : 'فصلان: مغلق';
+        document.getElementById('headerChillLabel').textContent = chillLabel;
+        document.getElementById('settingsChillToggle').textContent = this.state.chillMode ? 'إيقاف' : 'تفعيل';
+        document.getElementById('settingsMotionToggle').textContent = this.state.reduceMotion ? 'إيقاف' : 'تفعيل';
+        document.getElementById('settingsModeSelect').value = this.state.currentFilter;
+      },
+
+      bindEvents() {
+        const dotsBtn = document.getElementById('threeDotsBtn');
+        const dotsMenu = document.getElementById('threeDotsMenu');
+
+        dotsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dotsMenu.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!dotsMenu.contains(e.target) && !dotsBtn.contains(e.target)) {
+            dotsMenu.classList.add('hidden');
+          }
+        });
+
+        const handleSearch = (val) => {
+          this.state.searchQuery = val.trim().toLowerCase();
+          this.renderGames();
+        };
+        document.getElementById('searchInput').addEventListener('input', (e) => handleSearch(e.target.value));
+        document.getElementById('mobileSearchInput').addEventListener('input', (e) => handleSearch(e.target.value));
+
+        document.getElementById('onboardingNicknameForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await this.saveNickname(document.getElementById('onboardingNicknameInput').value, 'onboardingError', true);
+        });
+      },
+
+      updateNetworkBadge() {
+        const online = navigator.onLine;
+        const badge = document.getElementById('headerNetBadge');
+        const dot = document.getElementById('headerNetDot');
+        const text = document.getElementById('headerNetText');
+
+        if (online) {
+          badge.className = 'hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#22C55E]/10 border border-[#22C55E]/25 text-xs font-bold text-[#22C55E]';
+          dot.className = 'w-2 h-2 rounded-full bg-[#22C55E]';
+          text.textContent = 'أونلاين';
+        } else {
+          badge.className = 'hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#FFD60A]/10 border border-[#FFD60A]/25 text-xs font-bold text-[#FFD60A]';
+          dot.className = 'w-2 h-2 rounded-full bg-[#FFD60A]';
+          text.textContent = 'أوفلاين';
+        }
+      },
+
+      formatFirebaseError(err, fallback) {
+        const code = err?.code || '';
+        if (code === 'permission-denied') {
+          return 'صلاحيات Firestore الحالية تمنع هذا الإجراء مؤقتاً. راجع قواعد الأمان (Firestore Rules) في Firebase Console.';
+        }
+        if (code === 'auth/popup-closed-by-user') {
+          return 'تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.';
+        }
+        if (code === 'auth/configuration-not-found' || code === 'auth/operation-not-allowed') {
+          return 'يرجى تفعيل تسجيل الدخول عبر Google من قسم Authentication في Firebase Console.';
+        }
+        if (!navigator.onLine) {
+          return 'أنت في وضع الأوفلاين حالياً؛ بعض إجراءات الحساب تتطلب اتصالاً بالإنترنت.';
+        }
+        return err?.message || fallback;
+      },
+
+      /* ===================== المصادقة والهوية الموحدة ===================== */
+      async signInWithGoogle() {
+        try {
+          await signInWithPopup(auth, googleProvider);
+          this.showToast('تم تسجيل الدخول بحساب جوجل بنجاح ✓');
+        } catch (err) {
+          this.showToast(this.formatFirebaseError(err, 'تعذّر تسجيل الدخول بحساب جوجل.'));
+        }
+      },
+
+      async signOutUser() {
+        try {
+          await signOut(auth);
+          document.getElementById('threeDotsMenu').classList.add('hidden');
+          this.closeModal('accountModal');
+          this.showToast('تم تسجيل الخروج بنجاح');
+        } catch (err) {
+          this.showToast(this.formatFirebaseError(err, 'تعذّر تسجيل الخروج.'));
+        }
+      },
+
+      generatePermanentPlayerId() {
+        return 'GLT-' + Math.floor(100000 + Math.random() * 900000);
+      },
+
+      async loadOrCreateProfile(user) {
+        try {
+          const userRef = doc(db, 'users', user.uid);
+          const snap = await getDoc(userRef);
+
+          if (snap.exists()) {
+            const data = snap.data();
+            const ensuredPlayerId = data.playerId || this.generatePermanentPlayerId();
+            if (!data.playerId) {
+              await updateDoc(userRef, { playerId: ensuredPlayerId });
+            }
+            this.state.profile = {
+              uid: user.uid,
+              role: 'player',
+              status: 'active',
+              ...data,
+              playerId: ensuredPlayerId
+            };
+          } else {
+            const newProfile = {
+              uid: user.uid,
+              playerId: this.generatePermanentPlayerId(),
+              nickname: '',
+              photoURL: user.photoURL || '',
+              role: 'player',
+              status: 'active',
+              createdAt: serverTimestamp()
+            };
+            await setDoc(userRef, newProfile);
+            this.state.profile = newProfile;
+          }
+
+          if (this.state.profile.status === 'banned') {
+            this.showToast('هذا الحساب محظور بموجب قواعد السلامة في المنصة.');
+            return;
+          }
+
+          if (!this.state.profile.nickname) {
+            this.openModal('nicknameModal');
+          }
+        } catch (err) {
+          this.state.profile = {
+            uid: user.uid,
+            playerId: this.generatePermanentPlayerId(),
+            nickname: user.displayName ? user.displayName.split(' ')[0] : 'لاعب',
+            photoURL: user.photoURL || '',
+            role: 'player',
+            status: 'active'
+          };
+          this.showToast(this.formatFirebaseError(err, 'تم الدخول مؤقتاً بانتظار مزامنة الملف الشخصي.'));
+        }
+      },
+
+      async isNicknameTaken(nickname) {
+        const q = query(collection(db, 'users'), where('nickname', '==', nickname));
+        const snap = await getDocs(q);
+        return snap.docs.some((d) => d.id !== this.state.user?.uid);
+      },
+
+      async saveNickname(rawValue, errorElementId, isOnboarding = false) {
+        const errEl = document.getElementById(errorElementId);
+        const nickname = (rawValue || '').trim();
+        errEl.classList.add('hidden');
+
+        if (nickname.length < 3 || nickname.length > 20) {
+          errEl.textContent = 'يجب أن يتكون النيك نيم من 3 إلى 20 حرفاً.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (!this.state.user) {
+          errEl.textContent = 'يرجى تسجيل الدخول بحساب جوجل أولاً.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          const taken = await this.isNicknameTaken(nickname);
+          if (taken) {
+            errEl.textContent = 'هذا النيك نيم مستخدم من قِبل لاعب آخر؛ اختر اسماً فريداً.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          await updateDoc(doc(db, 'users', this.state.user.uid), {
+            nickname,
+            updatedAt: serverTimestamp()
+          });
+          this.state.profile.nickname = nickname;
+          this.updateAuthUI();
+
+          if (isOnboarding) {
+            this.closeModal('nicknameModal');
+          } else {
+            this.renderAccountModal();
+          }
+          this.showToast(`تم حفظ النيك نيم (${nickname}) وربطه بالهوية ${this.state.profile.playerId} ✓`);
+        } catch (err) {
+          errEl.textContent = this.formatFirebaseError(err, 'تعذّر حفظ النيك نيم حالياً.');
+          errEl.classList.remove('hidden');
+        }
+      },
+
+      updateAuthUI() {
+        const u = this.state.user;
+        const p = this.state.profile;
+        const isLoggedIn = Boolean(u && p);
+        const isAdmin = Boolean(isLoggedIn && p.role === 'admin');
+
+        document.getElementById('headerLoginBtn').classList.toggle('hidden', isLoggedIn);
+        document.getElementById('headerUserBtn').classList.toggle('hidden', !isLoggedIn);
+        document.getElementById('headerUserBtn').classList.toggle('flex', isLoggedIn);
+        document.getElementById('menuSignOutBtn').classList.toggle('hidden', !isLoggedIn);
+        document.getElementById('menuAdminBtn').classList.toggle('hidden', !isAdmin);
+        document.getElementById('menuAccountAction').textContent = isLoggedIn ? 'ملفي' : 'دخول';
+
+        const roleMap = {
+          player: { label: 'لاعب', cls: 'bg-[#00F5D4]/15 text-[#00F5D4]' },
+          developer: { label: 'مطور', cls: 'bg-[#FFD60A]/15 text-[#FFD60A]' },
+          admin: { label: 'Admin', cls: 'bg-[#FF2E55]/20 text-[#FF2E55]' }
+        };
+
+        if (isLoggedIn) {
+          const r = roleMap[p.role] || roleMap.player;
+          const displayName = p.nickname || 'اختيار نيك نيم';
+          const initial = displayName.charAt(0).toUpperCase();
+
+          document.getElementById('headerNickname').textContent = displayName;
+          document.getElementById('headerPlayerId').textContent = p.playerId;
+          document.getElementById('menuNickname').textContent = displayName;
+          document.getElementById('menuPlayerId').textContent = p.playerId;
+          document.getElementById('menuRoleBadge').textContent = r.label;
+          document.getElementById('menuRoleBadge').className = `text-[10px] px-2 py-0.5 rounded-full font-bold ${r.cls}`;
+
+          if (p.photoURL) {
+            ['headerUserPhoto', 'menuUserPhoto'].forEach((id) => {
+              const img = document.getElementById(id);
+              img.src = p.photoURL;
+              img.classList.remove('hidden');
+            });
+            ['headerUserInitial', 'menuUserInitial'].forEach((id) => document.getElementById(id).classList.add('hidden'));
+          } else {
+            ['headerUserPhoto', 'menuUserPhoto'].forEach((id) => document.getElementById(id).classList.add('hidden'));
+            ['headerUserInitial', 'menuUserInitial'].forEach((id) => {
+              const el = document.getElementById(id);
+              el.textContent = initial;
+              el.classList.remove('hidden');
+            });
+          }
+        } else {
+          document.getElementById('menuNickname').textContent = 'غير مسجل';
+          document.getElementById('menuPlayerId').textContent = '—';
+          document.getElementById('menuRoleBadge').textContent = 'زائر';
+          document.getElementById('menuRoleBadge').className = 'text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-[#98A2B3] font-bold';
+          document.getElementById('menuUserPhoto').classList.add('hidden');
+          document.getElementById('menuUserInitial').textContent = '?';
+          document.getElementById('menuUserInitial').classList.remove('hidden');
+        }
+      },
+
+      handleMenuAccountClick() {
+        document.getElementById('threeDotsMenu').classList.add('hidden');
+        if (this.state.user) {
+          this.openModal('accountModal');
+        } else {
+          this.signInWithGoogle();
+        }
+      },
+
+      /* ===================== الألعاب والفلاتر والمشغّل المعزول ===================== */
+      setModeFilter(mode) {
+        this.state.currentFilter = mode;
+        this.saveLocalPrefs();
+        this.syncFilterButtons();
+        this.renderGames();
+      },
+
+      syncFilterButtons() {
+        document.querySelectorAll('.filter-pill').forEach((btn) => {
+          const active = btn.dataset.filter === this.state.currentFilter;
+          btn.classList.toggle('pill-active', active);
+          btn.classList.toggle('text-[#98A2B3]', !active);
+        });
+        const sel = document.getElementById('settingsModeSelect');
+        if (sel) sel.value = this.state.currentFilter;
+      },
+
+      async loadLiveGames() {
+        const loading = document.getElementById('gamesLoadingState');
+        const empty = document.getElementById('emptyState');
+        loading.classList.remove('hidden');
+        empty.classList.add('hidden');
+
+        try {
+          const q = query(collection(db, 'games'), where('status', '==', 'live'));
+          const snap = await getDocs(q);
+          this.state.games = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        } catch (_) {
+          this.state.games = [];
+        } finally {
+          loading.classList.add('hidden');
+          this.renderGames();
+        }
+      },
+
+      renderGames() {
+        const grid = document.getElementById('gamesGrid');
+        const empty = document.getElementById('emptyState');
+        const titleEl = document.getElementById('emptyTitle');
+        const subEl = document.getElementById('emptySubtitle');
+
+        const filtered = this.state.games.filter((g) => {
+          const modeMatch = this.state.currentFilter === 'all' || g.mode === this.state.currentFilter;
+          const queryMatch =
+            !this.state.searchQuery ||
+            (g.title || '').toLowerCase().includes(this.state.searchQuery) ||
+            (g.desc || '').toLowerCase().includes(this.state.searchQuery);
+          return modeMatch && queryMatch;
+        });
+
+        document.getElementById('gamesCount').textContent = filtered.length;
+
+        if (!filtered.length) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          if (this.state.games.length === 0) {
+            titleEl.textContent = 'المنصة هادية ولسه فاضية من الألعاب';
+            subEl.textContent = 'لا توجد ألعاب وهمية هنا. الألعاب تظهر تلقائياً بمجرد رفعها من المطورين، تجربتها، واعتمادها ونشرها رسمياً.';
+          } else {
+            titleEl.textContent = 'لا توجد ألعاب مطابقة للفلتر أو البحث الحالي';
+            subEl.textContent = 'جرّب تغيير وضع اللعب أو مسح كلمة البحث للعودة إلى كل الألعاب المعتمدة.';
+          }
+          return;
+        }
+
+        empty.classList.add('hidden');
+        const modeTextMap = {
+          online: '🌐 أونلاين',
+          offline: '📴 أوفلاين',
+          'local-multiplayer': '👥 جماعي نفس الفون'
+        };
+
+        grid.innerHTML = filtered
+          .map(
+            (g) => `
+          <article class="game-card rounded-3xl overflow-hidden flex flex-col p-5 gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-lg font-black text-white">${this.escapeHtml(g.title || 'لعبة معتمدة')}</h3>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#00F5D4]/15 text-[#00F5D4] shrink-0">
+                ${this.escapeHtml(modeTextMap[g.mode] || g.mode || 'لعبة')}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#98A2B3] leading-relaxed flex-1">
+              ${this.escapeHtml(g.desc || 'لعبة معتمدة على منصة Glitch Arcade.')}
+            </p>
+            <div class="text-[11px] text-[#98A2B3] flex items-center justify-between pt-1 border-t border-white/[0.06]">
+              <span>المطور: <strong class="font-mono text-white/80">${this.escapeHtml(g.developerPlayerId || 'DEV')}</strong></span>
+              <span>${g.entryUrl ? 'جاهزة للتشغيل' : 'بانتظار حزمة التشغيل'}</span>
+            </div>
+            <button
+              onclick="App.launchGame('${g.id}')"
+              class="w-full btn-primary glow-accent py-2.5 rounded-2xl text-sm font-black cursor-pointer"
+            >
+              تشغيل اللعبة
+            </button>
+          </article>
+        `
+          )
+          .join('');
+      },
+
+      launchGame(gameId) {
+        const game = this.state.games.find((item) => item.id === gameId);
+        if (!game) return;
+
+        this.state.activeGameId = game.id;
+        document.getElementById('playerGameTitle').textContent = game.title || 'لعبة';
+        document.getElementById('playerGameMeta').textContent =
+          `وضع اللعب: ${game.mode || '—'} · الهوية المرسلة عبر postMessage: Player ID + Nickname فقط`;
+
+        const frame = document.getElementById('gameSandboxFrame');
+        const safeUrl = this.sanitizeGameUrl(game.entryUrl);
+
+        if (safeUrl) {
+          frame.src = safeUrl;
+        } else {
+          const fallbackHtml = `
+            <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+              body{margin:0;font-family:sans-serif;background:#0B0D14;color:#F4F6FB;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center;}
+              .box{max-width:460px;background:#131722;border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:28px;}
+              .id{color:#00F5D4;font-family:monospace;font-weight:bold;}
+              button{margin-top:16px;background:#00F5D4;color:#06121A;border:0;padding:10px 18px;border-radius:12px;font-weight:bold;cursor:pointer;}
+            </style></head><body><div class="box">
+              <h2>${this.escapeHtml(game.title || 'لعبة')}</h2>
+              <p id="playerBanner" style="color:#98A2B3;font-size:14px;">في انتظار استقبال هوية اللاعب من المنصة...</p>
+              <p style="font-size:12px;color:#98A2B3;">يمكن حفظ التقدم محلياً في وضع الأوفلاين وإرساله للمنصة عند الاتصال.</p>
+              <button onclick="parent.postMessage({type:'GLITCH_SAVE_SCORE',score:10},'*')">إرسال تجربة سكور محلي (+10)</button>
+            </div><script>
+              window.addEventListener('message', (e) => {
+                if (e.data && e.data.type === 'GLITCH_PLAYER_IDENTITY') {
+                  document.getElementById('playerBanner').innerHTML =
+                    'مرحباً <strong style="color:#fff">' + (e.data.nickname || 'زائر') + '</strong> — المعرّف: <span class="id">' + (e.data.playerId || 'GUEST') + '</span>';
+                }
+              });
+            <\/script></body></html>
+          `;
+          frame.srcdoc = fallbackHtml;
+        }
+
+        frame.onload = () => {
+          this.postSafeIdentityToFrame(frame);
+        };
+
+        document.getElementById('gamePlayerModal').classList.remove('hidden');
+      },
+
+      postSafeIdentityToFrame(frame) {
+        if (!frame || !frame.contentWindow) return;
+        const identityPayload = {
+          type: 'GLITCH_PLAYER_IDENTITY',
+          playerId: this.state.profile?.playerId || 'GUEST-LOCAL',
+          nickname: this.state.profile?.nickname || 'لاعب'
+        };
+        try {
+          frame.contentWindow.postMessage(identityPayload, '*');
+        } catch (_) {
+          // تجاهل أخطاء الإطار المعزول
+        }
+      },
+
+      handleIframeMessage(event) {
+        const data = event?.data;
+        if (!data || typeof data !== 'object') return;
+
+        if (data.type === 'GLITCH_SAVE_SCORE' && typeof data.score === 'number' && Number.isFinite(data.score)) {
+          const cleanScore = Math.max(0, Math.floor(data.score));
+          const gameKey = this.state.activeGameId || 'unknown';
+          const storageKey = `glitch_local_score_${gameKey}`;
+          const prevBest = Number(localStorage.getItem(storageKey) || '0');
+          const nextBest = Math.max(prevBest, cleanScore);
+          localStorage.setItem(storageKey, String(nextBest));
+
+          if (!navigator.onLine) {
+            this.showToast(`تم حفظ السكور محلياً (${nextBest}) لحين عودة الاتصال بالإنترنت.`);
+          } else {
+            this.showToast(`تم تسجيل السكور (${nextBest}) بنجاح ✓`);
+          }
+        }
+      },
+
+      closeGamePlayer() {
+        const frame = document.getElementById('gameSandboxFrame');
+        frame.src = 'about:blank';
+        frame.removeAttribute('srcdoc');
+        this.state.activeGameId = null;
+        document.getElementById('gamePlayerModal').classList.add('hidden');
+      },
+
+      sanitizeGameUrl(url) {
+        if (!url || typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        try {
+          const parsed = new URL(trimmed, window.location.origin);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            return parsed.href;
+          }
+        } catch (_) {
+          return '';
+        }
+        return '';
+      },
+
+      resetView() {
+        this.state.currentFilter = 'all';
+        this.state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('mobileSearchInput').value = '';
+        this.saveLocalPrefs();
+        this.syncFilterButtons();
+        this.loadLiveGames();
+      },
+
+      toggleChillMode() {
+        this.state.chillMode = !this.state.chillMode;
+        this.saveLocalPrefs();
+        this.applyVisualPrefsUI();
+      },
+
+      toggleReduceMotion() {
+        this.state.reduceMotion = !this.state.reduceMotion;
+        this.saveLocalPrefs();
+        this.applyVisualPrefsUI();
+      },
+
+      /* ===================== النوافذ الديناميكية: الحساب، المطورين، الإدارة ===================== */
+      openModal(id) {
+        document.getElementById('threeDotsMenu').classList.add('hidden');
+        document.getElementById(id).classList.remove('hidden');
+        if (id === 'accountModal') this.renderAccountModal();
+        if (id === 'devModal') this.renderDevTab();
+        if (id === 'adminModal') this.renderAdminModal();
+      },
+
+      closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      },
+
+      renderAccountModal() {
+        const body = document.getElementById('accountModalBody');
+        if (!this.state.user || !this.state.profile) {
+          body.innerHTML = `
+            <div class="text-center py-6 space-y-4">
+              <div class="text-5xl">🔐</div>
+              <h3 class="text-lg font-black text-white">سجّل دخولك بحساب جوجل</h3>
+              <p class="text-xs text-[#98A2B3] leading-relaxed max-w-sm mx-auto">
+                تحصل على <strong class="text-white">Player ID</strong> ثابت و<strong class="text-white">Nickname</strong> فريد يُستخدم في جميع الألعاب دون كشف بريدك الإلكتروني.
+              </p>
+              <button onclick="App.signInWithGoogle()" class="btn-primary px-6 py-3 rounded-2xl text-sm font-bold cursor-pointer">
+                تسجيل الدخول بجوجل
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const p = this.state.profile;
+        body.innerHTML = `
+          <div class="space-y-5">
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center gap-4">
+              ${
+                p.photoURL
+                  ? `<img src="${this.escapeHtml(p.photoURL)}" class="w-14 h-14 rounded-2xl object-cover shrink-0" />`
+                  : `<div class="w-14 h-14 rounded-2xl bg-[#00F5D4]/20 text-[#00F5D4] font-black text-2xl flex items-center justify-center shrink-0">${this.escapeHtml((p.nickname || 'G').charAt(0).toUpperCase())}</div>`
+              }
+              <div class="min-w-0">
+                <div class="text-lg font-black text-white truncate">${this.escapeHtml(p.nickname || 'لم يُحدد بعد')}</div>
+                <div class="text-xs font-mono text-[#00F5D4]">Player ID: ${this.escapeHtml(p.playerId)}</div>
+                <div class="text-[11px] text-[#98A2B3] mt-0.5">الرتبة: <strong class="text-white">${this.escapeHtml(p.role || 'player')}</strong></div>
+              </div>
+            </div>
+
+            <form id="editNicknameForm" class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.07] space-y-3">
+              <label class="text-xs font-bold text-[#98A2B3] block">تحديث النيك نيم الفريد (3 - 20 حرف)</label>
+              <div class="flex gap-2">
+                <input
+                  id="editNicknameInput"
+                  type="text"
+                  minlength="3"
+                  maxlength="20"
+                  required
+                  value="${this.escapeHtml(p.nickname || '')}"
+                  class="flex-1 bg-white/[0.05] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#00F5D4]"
+                />
+                <button type="submit" class="btn-cyan px-4 py-2.5 rounded-2xl text-xs cursor-pointer shrink-0">حفظ</button>
+              </div>
+              <p id="editNicknameError" class="text-xs text-[#FF2E55] hidden"></p>
+            </form>
+
+            <button onclick="App.signOutUser()" class="w-full py-2.5 rounded-2xl bg-[#FF2E55]/15 hover:bg-[#FF2E55]/25 text-[#FF2E55] text-sm font-bold cursor-pointer transition">
+              تسجيل الخروج
+            </button>
+          </div>
+        `;
+
+        document.getElementById('editNicknameForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await this.saveNickname(document.getElementById('editNicknameInput').value, 'editNicknameError', false);
+        });
+      },
+
+      switchDevTab(tab) {
+        this.state.devTab = tab;
+        document.querySelectorAll('.dev-tab').forEach((btn) => {
+          const active = btn.dataset.devtab === tab;
+          btn.className = `dev-tab px-4 py-2.5 text-sm font-bold border-b-2 shrink-0 cursor-pointer ${
+            active ? 'border-[#FFD60A] text-[#FFD60A]' : 'border-transparent text-[#98A2B3] hover:text-white'
+          }`;
+        });
+        this.renderDevTab();
+      },
+
+      async renderDevTab() {
+        const box = document.getElementById('devModalContent');
+
+        if (!this.state.user || !this.state.profile) {
+          box.innerHTML = `
+            <div class="text-center py-8 space-y-4">
+              <div class="text-4xl">🔒</div>
+              <h3 class="text-lg font-black text-white">سجّل دخولك أولاً لدخول بوابة المطورين</h3>
+              <p class="text-xs text-[#98A2B3]">يتطلب الحساب الموثق لاجتياز اختبار الذكاء وتقديم الألعاب.</p>
+              <button onclick="App.signInWithGoogle()" class="btn-primary px-6 py-2.5 rounded-2xl text-sm font-bold cursor-pointer">
+                تسجيل الدخول بجوجل
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const role = this.state.profile.role;
+
+        if (this.state.devTab === 'quiz') {
+          if (role === 'developer' || role === 'admin') {
+            box.innerHTML = `
+              <div class="text-center py-8 space-y-3">
+                <div class="text-5xl">✅</div>
+                <h3 class="text-xl font-black text-[#FFD60A]">حسابك مؤهل كمطور في المنصة</h3>
+                <p class="text-xs text-[#98A2B3]">يمكنك الانتقال مباشرة إلى تبويب تقديم لعبة لإرسال لعبتك للمراجعة.</p>
+                <button onclick="App.switchDevTab('upload')" class="btn-cyan px-6 py-2.5 rounded-2xl text-sm cursor-pointer">
+                  الانتقال إلى تقديم لعبة
+                </button>
+              </div>
+            `;
+            return;
+          }
+
+          box.innerHTML = `
+            <form id="quizForm" class="space-y-4">
+              <div class="p-3.5 rounded-2xl bg-[#FFD60A]/10 border border-[#FFD60A]/25 text-xs text-white">
+                أجب عن الأسئلة الثلاثة بدقة لاجتياز بوابة التأهيل التقني والمنطقي للمطورين.
+              </div>
+              ${QuizQuestions.map(
+                (item, idx) => `
+                <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-2">
+                  <div class="font-bold text-sm text-white">${idx + 1}. ${this.escapeHtml(item.q)}</div>
+                  ${item.options
+                    .map(
+                      (opt, oIdx) => `
+                    <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/[0.05] cursor-pointer text-xs text-white/90">
+                      <input type="radio" name="q${idx}" value="${oIdx}" required class="accent-[#FFD60A]" />
+                      <span>${this.escapeHtml(opt)}</span>
+                    </label>
+                  `
+                    )
+                    .join('')}
+                </div>
+              `
+              ).join('')}
+              <button type="submit" class="w-full btn-primary py-3 rounded-2xl font-black text-sm cursor-pointer">إرسال إجابات الاختبار</button>
+            </form>
+          `;
+
+          document.getElementById('quizForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            let correctCount = 0;
+            QuizQuestions.forEach((item, idx) => {
+              const checked = e.target.querySelector(`input[name="q${idx}"]:checked`);
+              if (checked && Number(checked.value) === item.answer) {
+                correctCount += 1;
+              }
+            });
+
+            if (correctCount === QuizQuestions.length) {
+              try {
+                await updateDoc(doc(db, 'users', this.state.user.uid), { role: 'developer' });
+                this.state.profile.role = 'developer';
+                this.updateAuthUI();
+                this.showToast('مبروك! اجتزت اختبار الذكاء وتم تأهيلك كمطور ✓');
+                this.renderDevTab();
+              } catch (err) {
+                this.showToast(this.formatFirebaseError(err, 'تم اجتياز الاختبار؛ تعذّر تحديث الرتبة في قاعدة البيانات.'));
+              }
+            } else {
+              this.showToast(`أجبت بشكل صحيح على ${correctCount} من ${QuizQuestions.length}؛ راجع المنطق وحاول مجدداً.`);
+            }
+          });
+        } else if (this.state.devTab === 'upload') {
+          if (role !== 'developer' && role !== 'admin') {
+            box.innerHTML = `
+              <div class="text-center py-8 space-y-3">
+                <div class="text-4xl">🧠</div>
+                <h3 class="text-base font-black text-[#FFD60A]">اختبار الذكاء مطلوب أولاً</h3>
+                <p class="text-xs text-[#98A2B3]">أكمل اختبار الذكاء في التبويب الأول لفتح نموذج تقديم الألعاب.</p>
+                <button onclick="App.switchDevTab('quiz')" class="btn-cyan px-5 py-2.5 rounded-2xl text-xs cursor-pointer">بدء الاختبار</button>
+              </div>
+            `;
+            return;
+          }
+
+          box.innerHTML = `
+            <form id="submitGameForm" class="space-y-4">
+              <div class="p-3.5 rounded-2xl bg-[#FF2E55]/10 border border-[#FF2E55]/30 text-xs text-white leading-relaxed">
+                تُرسل اللعبة بحالة <code class="font-mono text-[#FFD60A]">pending_review</code>. يُمنع منعاً باتاً أي قمار أو محتوى مخل أو روابط غير آمنة.
+              </div>
+              <div>
+                <label class="text-xs font-bold text-[#98A2B3] block mb-1">اسم اللعبة</label>
+                <input id="gameTitleInput" type="text" required maxlength="60" placeholder="مثلاً: متاهة الهدوء" class="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-[#98A2B3] block mb-1">وصف اللعبة</label>
+                <textarea id="gameDescInput" required rows="3" maxlength="260" placeholder="وصف مختصر لأسلوب اللعب وكيف تساعد على الاسترخاء أو التحدي..." class="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white"></textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs font-bold text-[#98A2B3] block mb-1">وضع اللعب</label>
+                  <select id="gameModeInput" class="w-full bg-[#131722] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white">
+                    <option value="online">أونلاين (online)</option>
+                    <option value="offline">أوفلاين (offline)</option>
+                    <option value="local-multiplayer">جماعي نفس الفون (local-multiplayer)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-[#98A2B3] block mb-1">رابط تشغيل اللعبة (HTTPS اختياري)</label>
+                  <input id="gameUrlInput" type="url" placeholder="https://..." class="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white" />
+                </div>
+              </div>
+              <button type="submit" class="w-full btn-cyan py-3 rounded-2xl text-sm cursor-pointer">إرسال اللعبة للمراجعة (pending_review)</button>
+            </form>
+          `;
+
+          document.getElementById('submitGameForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('gameTitleInput').value.trim();
+            const desc = document.getElementById('gameDescInput').value.trim();
+            const mode = document.getElementById('gameModeInput').value;
+            const rawUrl = document.getElementById('gameUrlInput').value.trim();
+            const safeUrl = rawUrl ? this.sanitizeGameUrl(rawUrl) : '';
+
+            if (rawUrl && !safeUrl) {
+              this.showToast('يرجى إدخال رابط يبدأ بـ https:// أو http:// فقط.');
+              return;
+            }
+
+            try {
+              await addDoc(collection(db, 'games'), {
+                title,
+                desc,
+                mode,
+                entryUrl: safeUrl,
+                status: 'pending_review',
+                developerUid: this.state.user.uid,
+                developerPlayerId: this.state.profile.playerId,
+                developerNickname: this.state.profile.nickname || 'مطور',
+                createdAt: serverTimestamp()
+              });
+              e.target.reset();
+              this.showToast('تم إرسال اللعبة بنجاح وهي الآن في قائمة المراجعة (pending_review) ✓');
+            } catch (err) {
+              this.showToast(this.formatFirebaseError(err, 'تعذّر إرسال اللعبة إلى قاعدة البيانات.'));
+            }
+          });
+        } else {
+          // تبويب ساحة التجربة (Beta)
+          box.innerHTML = `<div class="text-center py-6 text-xs text-[#98A2B3]">جاري تحميل ألعاب مرحلة Beta...</div>`;
+          try {
+            const q = query(collection(db, 'games'), where('status', '==', 'dev_beta'));
+            const snap = await getDocs(q);
+            if (snap.empty) {
+              box.innerHTML = `
+                <div class="text-center py-8 space-y-2">
+                  <div class="text-4xl">🧪</div>
+                  <div class="text-sm font-bold text-white">لا توجد ألعاب في مرحلة Beta حالياً</div>
+                  <p class="text-xs text-[#98A2B3]">الألعاب المعتمدة للتجربة من قِبل الإدارة تظهر هنا قبل النشر العام.</p>
+                </div>
+              `;
+              return;
+            }
+
+            const betaGames = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            this.state.games = [...this.state.games.filter((g) => !betaGames.some((b) => b.id === g.id)), ...betaGames];
+
+            box.innerHTML = betaGames
+              .map(
+                (g) => `
+              <div class="p-4 rounded-2xl bg-white/[0.03] border border-[#FFD60A]/25 mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="font-bold text-white flex items-center gap-2">
+                    <span>${this.escapeHtml(g.title)}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#FFD60A]/15 text-[#FFD60A]">BETA</span>
+                  </div>
+                  <div class="text-xs text-[#98A2B3] mt-1">${this.escapeHtml(g.desc || '')}</div>
+                </div>
+                <button onclick="App.closeModal('devModal'); App.launchGame('${g.id}')" class="btn-cyan px-4 py-2 rounded-xl text-xs cursor-pointer shrink-0">
+                  تجربة اللعبة
+                </button>
+              </div>
+            `
+              )
+              .join('');
+          } catch (err) {
+            box.innerHTML = `<div class="text-center py-6 text-xs text-[#FF2E55]">${this.escapeHtml(this.formatFirebaseError(err, 'تعذّر تحميل ألعاب Beta.'))}</div>`;
+          }
+        }
+      },
+
+      async renderAdminModal() {
+        const body = document.getElementById('adminModalBody');
+        if (!this.state.user || !this.state.profile || this.state.profile.role !== 'admin') {
+          body.innerHTML = `<div class="text-center py-8 text-sm font-bold text-[#FF2E55]">الوصول مقتصر على الحسابات ذات رتبة admin في Firestore.</div>`;
+          return;
+        }
+
+        body.innerHTML = `<div class="text-center py-8 text-xs text-[#98A2B3]">جاري تحميل طابور المراجعة والبلاك ليست والتقارير...</div>`;
+
+        try {
+          const pendingSnap = await getDocs(query(collection(db, 'games'), where('status', '==', 'pending_review')));
+          const reportsSnap = await getDocs(collection(db, 'security_reports'));
+          const blacklistSnap = await getDocs(collection(db, 'blacklist'));
+
+          const pendingItems = pendingSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const reportItems = reportsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const blacklistItems = blacklistSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+          const pendingHtml = pendingItems.length
+            ? pendingItems
+                .map(
+                  (g) => `
+                <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-white">${this.escapeHtml(g.title)}</div>
+                    <div class="text-xs text-[#98A2B3] mt-0.5">${this.escapeHtml(g.desc || '')}</div>
+                    <div class="text-[11px] text-[#00F5D4] font-mono mt-1">
+                      المطور: ${this.escapeHtml(g.developerPlayerId || '—')} · الوضع: ${this.escapeHtml(g.mode || '—')}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="App.adminSetGameStatus('${g.id}', 'dev_beta')" class="px-3 py-1.5 rounded-xl bg-[#FFD60A]/15 text-[#FFD60A] text-xs font-bold hover:bg-[#FFD60A]/25 cursor-pointer">
+                      اعتماد لـ Beta
+                    </button>
+                    <button onclick="App.adminSetGameStatus('${g.id}', 'live')" class="px-3 py-1.5 rounded-xl bg-[#22C55E]/15 text-[#22C55E] text-xs font-bold hover:bg-[#22C55E]/25 cursor-pointer">
+                      اعتماد ونشر (Live)
+                    </button>
+                    <button onclick="App.adminSetGameStatus('${g.id}', 'rejected')" class="px-3 py-1.5 rounded-xl bg-[#FF2E55]/15 text-[#FF2E55] text-xs font-bold hover:bg-[#FF2E55]/25 cursor-pointer">
+                      رفض
+                    </button>
+                  </div>
+                </div>
+              `
+                )
+                .join('')
+            : `<div class="p-4 rounded-2xl bg-white/[0.02] text-xs text-[#98A2B3]">لا توجد ألعاب بحالة pending_review حالياً.</div>`;
+
+          const reportsHtml = reportItems.length
+            ? reportItems
+                .map(
+                  (r) => `
+                <div class="p-4 rounded-2xl bg-white/[0.03] border border-[#FF2E55]/25 space-y-3">
+                  <div class="flex items-start justify-between gap-2 flex-wrap">
+                    <div>
+                      <div class="font-bold text-white text-sm">بلاغ بحق: <span class="font-mono text-[#FF2E55]">${this.escapeHtml(r.targetPlayerId || r.targetUid || r.id)}</span></div>
+                      <div class="text-xs text-[#98A2B3] mt-1">${this.escapeHtml(r.reason || r.details || 'تفاصيل غير محددة')}</div>
+                    </div>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white font-bold">${this.escapeHtml(r.decision || 'open')}</span>
+                  </div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="App.adminDecideIncident('${r.id}', '${this.escapeHtml(r.targetUid || '')}', '${this.escapeHtml(r.targetPlayerId || '')}', 'demote')" class="px-3 py-1.5 rounded-xl bg-[#FFD60A]/15 text-[#FFD60A] text-xs font-bold hover:bg-[#FFD60A]/25 cursor-pointer">
+                      تخفيض / تقييد
+                    </button>
+                    <button onclick="App.adminDecideIncident('${r.id}', '${this.escapeHtml(r.targetUid || '')}', '${this.escapeHtml(r.targetPlayerId || '')}', 'ban')" class="px-3 py-1.5 rounded-xl bg-[#FF2E55]/15 text-[#FF2E55] text-xs font-bold hover:bg-[#FF2E55]/25 cursor-pointer">
+                      حظر دائم (Blacklist)
+                    </button>
+                    <button onclick="App.adminDecideIncident('${r.id}', '${this.escapeHtml(r.targetUid || '')}', '${this.escapeHtml(r.targetPlayerId || '')}', 'dismiss')" class="px-3 py-1.5 rounded-xl bg-[#22C55E]/15 text-[#22C55E] text-xs font-bold hover:bg-[#22C55E]/25 cursor-pointer">
+                      إغلاق / تبرئة
+                    </button>
+                  </div>
+                </div>
+              `
+                )
+                .join('')
+            : `<div class="p-4 rounded-2xl bg-white/[0.02] text-xs text-[#98A2B3]">لا توجد تقارير حوادث مفتوحة حالياً.</div>`;
+
+          const blacklistHtml = blacklistItems.length
+            ? blacklistItems
+                .map(
+                  (b) => `
+                <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span class="font-mono font-bold text-[#FF2E55]">${this.escapeHtml(b.playerId || b.uid || b.id)}</span>
+                    <span class="text-[#98A2B3] mx-2">·</span>
+                    <span class="text-white/90">${this.escapeHtml(b.reason || 'محظور')}</span>
+                  </div>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#FF2E55]/15 text-[#FF2E55] font-bold">محظور</span>
+                </div>
+              `
+                )
+                .join('')
+            : `<div class="p-4 rounded-2xl bg-white/[0.02] text-xs text-[#98A2B3]">قائمة البلاك ليست فارغة حالياً.</div>`;
+
+          body.innerHTML = `
+            <section>
+              <h3 class="text-sm font-black text-white mb-3">📥 مراجعة الألعاب المرسلة (${pendingItems.length})</h3>
+              <div class="space-y-3">${pendingHtml}</div>
+            </section>
+            <section>
+              <h3 class="text-sm font-black text-white mb-3">🚨 التقارير والقرارات الأمنية (${reportItems.length})</h3>
+              <div class="space-y-3">${reportsHtml}</div>
+            </section>
+            <section>
+              <h3 class="text-sm font-black text-white mb-3">⛔ البلاك ليست (${blacklistItems.length})</h3>
+              <div class="space-y-2">${blacklistHtml}</div>
+            </section>
+          `;
+        } catch (err) {
+          body.innerHTML = `<div class="text-center py-8 text-xs text-[#FF2E55]">${this.escapeHtml(this.formatFirebaseError(err, 'تعذّر تحميل بيانات لوحة الإدارة.'))}</div>`;
+        }
+      },
+
+      async adminSetGameStatus(gameId, nextStatus) {
+        try {
+          await updateDoc(doc(db, 'games', gameId), {
+            status: nextStatus,
+            reviewedAt: serverTimestamp(),
+            reviewedBy: this.state.profile?.playerId || 'ADMIN'
+          });
+          this.showToast(`تم تحديث حالة اللعبة إلى (${nextStatus}) بنجاح ✓`);
+          await this.loadLiveGames();
+          await this.renderAdminModal();
+        } catch (err) {
+          this.showToast(this.formatFirebaseError(err, 'تعذّر تحديث حالة اللعبة.'));
+        }
+      },
+
+      async adminDecideIncident(reportId, targetUid, targetPlayerId, decision) {
+        try {
+          await updateDoc(doc(db, 'security_reports', reportId), {
+            decision,
+            resolvedAt: serverTimestamp(),
+            resolvedBy: this.state.profile?.playerId || 'ADMIN'
+          });
+
+          if (decision === 'demote' && targetUid) {
+            await updateDoc(doc(db, 'users', targetUid), { role: 'player', status: 'restricted' });
+          } else if (decision === 'ban') {
+            if (targetUid) {
+              await updateDoc(doc(db, 'users', targetUid), { status: 'banned' });
+            }
+            await setDoc(doc(db, 'blacklist', targetUid || reportId), {
+              uid: targetUid || '',
+              playerId: targetPlayerId || '',
+              reason: `قرار حظر دائم من تقرير رقم ${reportId}`,
+              bannedAt: serverTimestamp()
+            });
+          }
+
+          const labels = {
+            demote: 'تم تطبيق التخفيض/التقييد',
+            ban: 'تم تطبيق الحظر الدائم وإضافته للبلاك ليست',
+            dismiss: 'تم إغلاق التقرير وتبرئة الحالة'
+          };
+          this.showToast(`${labels[decision] || 'تم حفظ القرار'} ✓`);
+          await this.renderAdminModal();
+        } catch (err) {
+          this.showToast(this.formatFirebaseError(err, 'تعذّر تنفيذ القرار الأمني.'));
+        }
+      },
+
+      /* ===================== أدوات مساعدة ===================== */
+      escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+
+      copyText(text, successMsg) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try {
+          document.execCommand('copy');
+          this.showToast(successMsg);
+        } catch (_) {
+          this.showToast('تعذّر النسخ التلقائي؛ يمكنك نسخ النص يدوياً.');
+        } finally {
+          document.body.removeChild(area);
+        }
+      },
+
+      showToast(message) {
+        const box = document.getElementById('toastBox');
+        document.getElementById('toastText').textContent = message;
+        box.classList.remove('hidden');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+          box.classList.add('hidden');
+        }, 3600);
+      }
+    };
+
+    window.App = App;
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+<script src="./avatar-store.js"></script>
+<script src="./avatar-picker.js"></script>
+</body>
+</html>
