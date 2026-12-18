@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Glitch Arcade | فورتكس ديف (Vortex Dev)</title>
+    <title>فورتكس ديف (Vortex Dev) | الحلول الرقمية والبرمجية المتكاملة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -13,13 +13,25 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Tajawal', 'sans-serif'] },
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
                     colors: {
                         darkBg: '#060913',
                         cardBg: '#0d1324',
                         neonCyan: '#00f5d4',
                         neonPurple: '#8b5cf6',
                         neonBlue: '#3b82f6',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
                     }
                 }
             }
@@ -30,156 +42,397 @@
 
     <!-- خلفية إضاءة نيون محيطية -->
     <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div class="absolute -top-40 -right-40 w-96 h-96 bg-neonPurple/20 rounded-full blur-[120px]"></div>
-        <div class="absolute top-1/2 -left-40 w-96 h-96 bg-neonCyan/15 rounded-full blur-[120px]"></div>
+        <div class="absolute -top-40 -right-40 w-96 h-96 bg-neonPurple/20 rounded-full blur-[120px] animate-pulse-slow"></div>
+        <div class="absolute top-1/2 -left-40 w-96 h-96 bg-neonCyan/15 rounded-full blur-[120px] animate-pulse-slow"></div>
         <div class="absolute -bottom-40 right-1/3 w-96 h-96 bg-neonBlue/20 rounded-full blur-[120px]"></div>
     </div>
 
-    <!-- شريط التنقل العلوي -->
-    <header class="fixed top-0 w-full z-50 bg-darkBg/85 backdrop-blur-xl border-b border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
-            <a href="#" class="flex items-center gap-3 shrink-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-neonCyan to-neonPurple p-[2px]">
-                    <div class="w-full h-full bg-darkBg rounded-[10px] flex items-center justify-center">
-                        <i class="fa-solid fa-bolt text-neonCyan text-lg"></i>
+    <!-- ==================== شريط التنقل العلوي (Navbar) ==================== -->
+    <header class="fixed top-0 w-full z-50 bg-darkBg/80 backdrop-blur-xl border-b border-slate-800/80 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-neonCyan to-neonPurple p-[2px] shadow-lg shadow-neonCyan/20 group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full bg-darkBg rounded-[10px] flex items-center justify-center">
+                            <i class="fa-solid fa-bolt text-transparent bg-clip-text bg-gradient-to-r from-neonCyan to-neonPurple text-xl"></i>
+                        </div>
                     </div>
-                </div>
-                <span class="text-xl sm:text-2xl font-black text-white">Glitch Arcade<span class="text-neonCyan">.</span></span>
-            </a>
+                    <span class="text-2xl font-black tracking-wide bg-clip-text text-transparent bg-gradient-to-l from-white via-slate-200 to-neonCyan">
+                        فورتكس ديف<span class="text-neonCyan">.</span>
+                    </span>
+                </a>
 
-            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
-                <a href="#hero" class="hover:text-neonCyan transition-colors">الرئيسية</a>
-                <a href="#services" class="hover:text-neonCyan transition-colors">الخدمات</a>
-                <a href="#contact" class="hover:text-neonCyan transition-colors">تواصل معنا</a>
-                <a id="nav-admin-link" href="#admin-panel" class="hidden text-neonCyan font-bold hover:underline">لوحة الأدمن</a>
-            </nav>
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                    <a href="#hero" class="hover:text-neonCyan transition-colors py-2">الرئيسية</a>
+                    <a href="#services" class="hover:text-neonCyan transition-colors py-2">الخدمات التقنية</a>
+                    <a id="nav-dashboard-link" href="#dashboard" class="hidden hover:text-neonCyan transition-colors py-2">لوحة التحكم الحية</a>
+                    <a href="#contact" class="hover:text-neonCyan transition-colors py-2">تواصل معنا</a>
+                </nav>
 
-            <div class="flex items-center gap-2.5 shrink-0">
-                <div id="headerUserChip" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80">
-                    <img id="userAvatar" data-avatar="1" src="" alt="صورة الحساب" class="w-7 h-7 rounded-full object-cover hidden border border-neonCyan/60">
-                    <span id="headerUserName" class="text-xs font-bold text-white">لاعب</span>
+                <div class="hidden md:flex items-center gap-3">
+                    <div id="headerUserChip" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80">
+                        <img id="userAvatar" data-avatar="1" src="" alt="صورة الحساب" class="w-7 h-7 rounded-full object-cover hidden border border-neonCyan/60">
+                        <span id="headerUserName" class="text-xs font-bold text-white">لاعب</span>
+                    </div>
+                    <button id="headerAuthBtn" onclick="App.signInWithGoogle()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:text-white transition-colors cursor-pointer">
+                        تسجيل الدخول
+                    </button>
+                    <button onclick="openStartProjectModal()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-neonCyan to-neonBlue text-darkBg shadow-lg shadow-neonCyan/25 hover:shadow-neonCyan/40 hover:-translate-y-0.5 transition-all cursor-pointer">
+                        ابدأ مشروعك الآن
+                    </button>
                 </div>
-                <button id="headerAuthBtn" onclick="App.signInWithGoogle()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">
-                    دخول بجوجل
+
+                <button id="mobile-menu-btn" aria-label="فتح القائمة" class="md:hidden p-3 rounded-xl bg-slate-800/60 text-slate-200 hover:text-neonCyan focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
                 </button>
-                <button onclick="openStartProjectModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-neonCyan to-neonBlue text-darkBg cursor-pointer">
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-cardBg/95 backdrop-blur-xl border-b border-slate-800 px-4 pt-2 pb-6 space-y-2">
+            <a href="#hero" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800/70 hover:text-neonCyan">الرئيسية</a>
+            <a href="#services" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800/70 hover:text-neonCyan">الخدمات التقنية</a>
+            <a id="mobile-dashboard-link" href="#dashboard" class="mobile-link hidden px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800/70 hover:text-neonCyan">لوحة التحكم الحية</a>
+            <a href="#contact" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800/70 hover:text-neonCyan">تواصل معنا</a>
+            <div class="pt-3 flex flex-col gap-2">
+                <button onclick="App.signInWithGoogle()" class="text-center w-full py-3 rounded-xl font-bold bg-slate-800 text-white cursor-pointer">
+                    تسجيل الدخول
+                </button>
+                <button onclick="openStartProjectModal()" class="mobile-link text-center w-full py-3 rounded-xl font-bold bg-gradient-to-r from-neonCyan to-neonBlue text-darkBg cursor-pointer">
                     ابدأ مشروعك الآن
                 </button>
             </div>
         </div>
     </header>
 
-    <main class="relative z-10 pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        <!-- Hero -->
-        <section id="hero" class="text-center max-w-4xl mx-auto py-8">
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/90 border border-neonCyan/30 text-neonCyan text-xs font-bold mb-6">
-                <span class="w-2 h-2 rounded-full bg-neonCyan"></span>
-                <span>glitch-arcade-3ffb0 · إرسال المشاريع للأدمن مباشرة</span>
-            </div>
-            <h1 class="text-4xl sm:text-6xl font-black leading-tight mb-5">
-                ارفع مشروعك وابدأ التنفيذ
-                <span class="block mt-2 bg-clip-text text-transparent bg-gradient-to-r from-neonCyan via-neonBlue to-neonPurple">
-                    مباشرة إلى إدارة المنصة
-                </span>
-            </h1>
-            <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto mb-8">
-                اكتب اسم المشروع والوصف وارفع ملف المشروع بصيغة مضغوطة أو كود ليصل مباشرة إلى صندوق المراجعة الخاص بالأدمن.
-            </p>
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button onclick="openStartProjectModal()" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold bg-gradient-to-r from-neonCyan to-neonBlue text-darkBg cursor-pointer">
-                    <i class="fa-solid fa-cloud-arrow-up ml-2"></i>
-                    ابدأ مشروعك الآن
-                </button>
-                <a href="#contact" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold bg-cardBg border border-slate-700 text-white hover:border-neonPurple">
-                    إرسال رسالة سريعة
-                </a>
+    <!-- ==================== القسم الرئيسي (Hero Section) ==================== -->
+    <main class="relative z-10 pt-28 pb-16 lg:pt-36 lg:pb-24">
+        <section id="hero" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/90 border border-neonCyan/30 text-neonCyan text-xs sm:text-sm font-semibold mb-8 shadow-lg shadow-neonCyan/10">
+                    <span class="w-2 h-2 rounded-full bg-neonCyan animate-ping"></span>
+                    <span>الجيل الجديد من البنية التحتية السحابية والذكاء الاصطناعي</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-7xl font-black leading-tight tracking-tight mb-6">
+                    نصنع المستقبل الرقمي
+                    <span class="block mt-2 bg-clip-text text-transparent bg-gradient-to-r from-neonCyan via-neonBlue to-neonPurple">
+                        بأداء فائق وتصميم استثنائي
+                    </span>
+                </h1>
+
+                <p class="text-slate-400 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed mb-10">
+                    منصة متكاملة تمنح الشركات ورواد الأعمال أدوات برمجية متطورة، تحليلات فورية مدعومة بالذكاء الاصطناعي، وحلولاً سحابية آمنة للنمو بلا حدود.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="openStartProjectModal()" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-neonCyan to-neonBlue text-darkBg shadow-xl shadow-neonCyan/25 hover:shadow-neonCyan/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 cursor-pointer">
+                        <span>ابدأ مشروعك الآن</span>
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </button>
+                    <button onclick="openDemoModal()" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-base bg-cardBg border border-slate-700/80 text-white hover:border-neonPurple hover:bg-slate-800/80 transition-all flex items-center justify-center gap-3 cursor-pointer">
+                        <i class="fa-solid fa-play text-neonPurple"></i>
+                        <span>جولة تعريفية تفاعلية</span>
+                    </button>
+                </div>
+
+                <div class="mt-16 pt-10 border-t border-slate-800/80 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                    <div class="p-4 rounded-2xl bg-cardBg/50 border border-slate-800/60">
+                        <div class="text-3xl font-black text-white mb-1">+99.99%</div>
+                        <div class="text-sm text-slate-400">استقرار الخوادم السحابية</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-cardBg/50 border border-slate-800/60">
+                        <div class="text-3xl font-black text-neonCyan mb-1">Cloud</div>
+                        <div class="text-sm text-slate-400">بنية Glitch Arcade</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-cardBg/50 border border-slate-800/60">
+                        <div class="text-3xl font-black text-neonPurple mb-1">18ms</div>
+                        <div class="text-sm text-slate-400">متوسط زمن الاستجابة</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-cardBg/50 border border-slate-800/60">
+                        <div class="text-3xl font-black text-neonBlue mb-1">24/7</div>
+                        <div class="text-sm text-slate-400">دعم هندسي متخصص</div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- الخدمات -->
-        <section id="services" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="p-7 rounded-3xl bg-cardBg/85 border border-slate-800">
-                <div class="w-12 h-12 rounded-2xl bg-neonCyan/10 text-neonCyan flex items-center justify-center text-xl mb-4">
-                    <i class="fa-solid fa-gamepad"></i>
-                </div>
-                <h2 class="text-xl font-bold text-white mb-2">تطوير ومراجعة الألعاب</h2>
-                <p class="text-sm text-slate-400">ارفع حزمة اللعبة مع الوصف الفني لفحصها واعتمادها ضمن المنصة.</p>
+        <!-- ==================== قسم المميزات والخدمات التقنية ==================== -->
+        <section id="services" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-neonCyan font-bold text-sm tracking-wider uppercase">قدراتنا التقنية</span>
+                <h2 class="text-3xl sm:text-4xl font-black mt-2 mb-4">خدمات برمجية مصممة للتوسع السريع</h2>
+                <p class="text-slate-400 text-base sm:text-lg">
+                    نجمع بين أحدث تقنيات الويب والأنظمة السحابية لنقدم لك منظومة متكاملة تلبي طموحاتك التقنية.
+                </p>
             </div>
-            <div class="p-7 rounded-3xl bg-cardBg/85 border border-slate-800">
-                <div class="w-12 h-12 rounded-2xl bg-neonPurple/10 text-neonPurple flex items-center justify-center text-xl mb-4">
-                    <i class="fa-solid fa-code"></i>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="group p-7 rounded-3xl bg-cardBg/80 border border-slate-800 hover:border-neonCyan/60 transition-all duration-300 hover:-translate-y-1 shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-neonCyan/10 border border-neonCyan/30 flex items-center justify-center text-neonCyan text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">تطوير المنصات السحابية</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        بناء تطبيقات ويب متقدمة ومنصات SaaS عالية الأداء باستخدام أحدث معماريات البرمجة القابلة للتوسع الفوري.
+                    </p>
+                    <span class="inline-flex items-center gap-2 text-xs font-bold text-neonCyan">
+                        <span>React • Next.js • Node.js</span>
+                    </span>
                 </div>
-                <h2 class="text-xl font-bold text-white mb-2">مواقع وواجهات ويب</h2>
-                <p class="text-sm text-slate-400">تسليم ملفات HTML/ZIP ومراجعتها مباشرة عبر لوحة الأدمن.</p>
-            </div>
-            <div class="p-7 rounded-3xl bg-cardBg/85 border border-slate-800">
-                <div class="w-12 h-12 rounded-2xl bg-neonBlue/10 text-neonBlue flex items-center justify-center text-xl mb-4">
-                    <i class="fa-solid fa-shield-halved"></i>
+
+                <div class="group p-7 rounded-3xl bg-cardBg/80 border border-slate-800 hover:border-neonPurple/60 transition-all duration-300 hover:-translate-y-1 shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-neonPurple/10 border border-neonPurple/30 flex items-center justify-center text-neonPurple text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">حلول الذكاء الاصطناعي</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        دمج نماذج الذكاء الاصطناعي التوليدي وتحليل البيانات الضخمة لأتمتة العمليات ورفع كفاءة اتخاذ القرار.
+                    </p>
+                    <span class="inline-flex items-center gap-2 text-xs font-bold text-neonPurple">
+                        <span>AI Agents • LLM • Analytics</span>
+                    </span>
                 </div>
-                <h2 class="text-xl font-bold text-white mb-2">صلاحيات مضبوطة</h2>
-                <p class="text-sm text-slate-400">لا يوجد أي تصعيد لصلاحية الأدمن من الواجهة؛ الإدارة تُحدد من Firestore فقط.</p>
+
+                <div class="group p-7 rounded-3xl bg-cardBg/80 border border-slate-800 hover:border-neonBlue/60 transition-all duration-300 hover:-translate-y-1 shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-neonBlue/10 border border-neonBlue/30 flex items-center justify-center text-neonBlue text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">الأمن السيبراني وحماية البيانات</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        تشفير متقدم من طرف إلى طرف، جدران حماية ذكية، ومراقبة مستمرة على مدار الساعة لحماية أصولك الرقمية.
+                    </p>
+                    <span class="inline-flex items-center gap-2 text-xs font-bold text-neonBlue">
+                        <span>Zero-Trust • ISO 27001 • WAF</span>
+                    </span>
+                </div>
+
+                <div class="group p-7 rounded-3xl bg-cardBg/80 border border-slate-800 hover:border-neonCyan/60 transition-all duration-300 hover:-translate-y-1 shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-neonCyan/10 border border-neonCyan/30 flex items-center justify-center text-neonCyan text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">تطبيقات الهواتف الذكية</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        تجارب مستخدم سلسة وتفاعلية لأنظمة iOS و Android بتصميمات عصرية وأداء فائق السرعة.
+                    </p>
+                    <span class="inline-flex items-center gap-2 text-xs font-bold text-neonCyan">
+                        <span>Flutter • Swift • Kotlin</span>
+                    </span>
+                </div>
+
+                <div class="group p-7 rounded-3xl bg-cardBg/80 border border-slate-800 hover:border-neonPurple/60 transition-all duration-300 hover:-translate-y-1 shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-neonPurple/10 border border-neonPurple/30 flex items-center justify-center text-neonPurple text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-network-wired"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">الربط البرمجي (APIs)</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        بناء وتكامل واجهات برمجة التطبيقات عالية الاعتمادية للربط بين بوابات الدفع والأنظمة المؤسسية بسلاسة.
+                    </p>
+                    <span class="inline-flex items-center gap-2 text-xs font-bold text-neonPurple">
+                        <span>GraphQL • REST • Webhooks</span>
+                    </span>
+                </div>
+
+                <div class="group p-7 rounded-3xl bg-cardBg/80 border border-slate-800 hover:border-neonBlue/60 transition-all duration-300 hover:-translate-y-1 shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-neonBlue/10 border border-neonBlue/30 flex items-center justify-center text-neonBlue text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">تصميم واجهات وتجربة المستخدم</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        ابتكار هويات بصرية وأنظمة تصميم تفاعلية تركز على سهولة الاستخدام ورفع معدلات تحويل العملاء.
+                    </p>
+                    <span class="inline-flex items-center gap-2 text-xs font-bold text-neonBlue">
+                        <span>UI/UX • Design Systems • Prototyping</span>
+                    </span>
+                </div>
             </div>
         </section>
 
-        <!-- لوحة الأدمن الحقيقية (مخفية تماماً لغير الأدمن) -->
-        <section id="admin-panel" class="hidden rounded-3xl bg-cardBg border border-neonCyan/30 p-6 sm:p-8 space-y-8">
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <!-- ==================== لوحة التحكم الحية (للأدمن فقط + بيانات حقيقية) ==================== -->
+        <section id="dashboard" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
                 <div>
-                    <span class="text-xs font-bold text-neonCyan">ADMIN ONLY • LIVE FIRESTORE DATA</span>
-                    <h2 class="text-2xl font-black text-white mt-1">لوحة الأدمن والمشاريع الواردة</h2>
+                    <span class="text-neonPurple font-bold text-sm tracking-wider">ADMIN ONLY • REAL FIRESTORE</span>
+                    <h2 class="text-3xl sm:text-4xl font-black mt-2">لوحة التحكم وإدارة المشاريع</h2>
                 </div>
-                <button onclick="refreshAdminData()" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm font-bold text-neonCyan flex items-center gap-2 cursor-pointer">
-                    <i id="refresh-icon" class="fa-solid fa-rotate"></i>
-                    <span>تحديث البيانات</span>
-                </button>
-            </div>
-
-            <!-- إحصائيات حقيقية من Firestore -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div class="p-5 rounded-2xl bg-slate-900/85 border border-slate-800">
-                    <div class="text-xs text-slate-400 mb-1">المستخدمون المسجلون</div>
-                    <div id="stat-users" class="text-3xl font-black text-white">0</div>
-                </div>
-                <div class="p-5 rounded-2xl bg-slate-900/85 border border-slate-800">
-                    <div class="text-xs text-slate-400 mb-1">المشاريع المرسلة للأدمن</div>
-                    <div id="stat-submissions" class="text-3xl font-black text-neonCyan">0</div>
-                </div>
-                <div class="p-5 rounded-2xl bg-slate-900/85 border border-slate-800">
-                    <div class="text-xs text-slate-400 mb-1">الألعاب المنشورة (Live)</div>
-                    <div id="stat-live-games" class="text-3xl font-black text-neonPurple">0</div>
-                </div>
-                <div class="p-5 rounded-2xl bg-slate-900/85 border border-slate-800">
-                    <div class="text-xs text-slate-400 mb-1">رسائل التواصل</div>
-                    <div id="stat-requests" class="text-3xl font-black text-neonBlue">0</div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="refreshRealTelemetry()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-neonCyan flex items-center gap-2 transition-all active:scale-95 cursor-pointer">
+                        <i id="refresh-icon" class="fa-solid fa-rotate"></i>
+                        <span>تحديث البيانات الحية</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- جدول المشاريع المرفوعة للأدمن -->
-            <div class="space-y-3">
-                <h3 class="text-lg font-bold text-white">صندوق المشاريع المرسلة (project_submissions)</h3>
-                <div id="admin-submissions-list" class="space-y-3 text-sm text-slate-300">
-                    <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 text-slate-400">جاري التحميل...</div>
+            <div class="rounded-3xl bg-cardBg border border-slate-800/90 shadow-2xl shadow-black/60 overflow-hidden">
+                <div class="px-6 py-4 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <span class="mr-3 text-xs text-slate-400 font-mono">glitch-arcade-3ffb0 • firestore live</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>متصل بقاعدة بيانات Firebase</span>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <div class="flex items-center justify-between text-slate-400 text-sm mb-2">
+                                <span>المستخدمون المسجلون</span>
+                                <i class="fa-solid fa-users text-neonCyan"></i>
+                            </div>
+                            <div id="stat-users" class="text-3xl font-black text-white">0</div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <div class="flex items-center justify-between text-slate-400 text-sm mb-2">
+                                <span>المشاريع المرسلة</span>
+                                <i class="fa-solid fa-folder-open text-neonPurple"></i>
+                            </div>
+                            <div id="stat-submissions" class="text-3xl font-black text-white">0</div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <div class="flex items-center justify-between text-slate-400 text-sm mb-2">
+                                <span>الألعاب المعتمدة (Live)</span>
+                                <i class="fa-solid fa-gamepad text-neonBlue"></i>
+                            </div>
+                            <div id="stat-live-games" class="text-3xl font-black text-white">0</div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <div class="flex items-center justify-between text-slate-400 text-sm mb-2">
+                                <span>نسبة الاعتماد الفعلية</span>
+                                <i class="fa-solid fa-chart-simple text-amber-400"></i>
+                            </div>
+                            <div id="stat-approval" class="text-3xl font-black text-white">0%</div>
+                            <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+                                <div id="stat-approval-bar" class="bg-gradient-to-r from-neonCyan to-neonPurple h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-1 p-6 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-lg text-white mb-1">توزيع المشاريع الحقيقي</h3>
+                                <p class="text-xs text-slate-400 mb-6">من قاعدة بيانات Firestore</p>
+                            </div>
+                            <div id="chart-bars" class="h-48 flex items-end justify-around gap-3 pt-4 px-1"></div>
+                        </div>
+
+                        <div class="lg:col-span-2 p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                                <h3 class="font-bold text-lg text-white">المشاريع المرسلة للأدمن</h3>
+                            </div>
+                            <div id="admin-submissions-list" class="space-y-3 text-sm text-slate-300">
+                                <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-slate-400">جاري التحميل...</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- تواصل سريع -->
-        <section id="contact" class="rounded-3xl bg-cardBg/90 border border-slate-800 p-6 sm:p-10">
-            <h2 class="text-2xl font-black text-white mb-4">تواصل معنا</h2>
-            <form id="contact-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" id="contact-name" required placeholder="الاسم" class="px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white">
-                <input type="email" id="contact-email" required placeholder="البريد الإلكتروني" class="px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white">
-                <textarea id="contact-message" rows="3" required placeholder="رسالتك..." class="md:col-span-2 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white"></textarea>
-                <button type="submit" class="md:col-span-2 py-3.5 rounded-xl font-bold bg-neonCyan text-darkBg cursor-pointer">إرسال الرسالة</button>
-            </form>
+        <!-- ==================== قسم تواصل معنا (Contact Section) ==================== -->
+        <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="rounded-3xl bg-gradient-to-br from-cardBg via-slate-900 to-cardBg border border-slate-800 p-8 sm:p-12 lg:p-16 relative overflow-hidden">
+                <div class="absolute -top-24 -left-24 w-72 h-72 bg-neonCyan/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
+                    <div>
+                        <span class="text-neonCyan font-bold text-sm">ابدأ رحلتك معنا</span>
+                        <h2 class="text-3xl sm:text-4xl font-black mt-2 mb-5 leading-snug">
+                            هل لديك فكرة مشروع تقني؟ دعنا نحولها إلى واقع ملموس
+                        </h2>
+                        <p class="text-slate-400 leading-relaxed mb-8">
+                            فريقنا من المهندسين والمصممين جاهز لمناقشة متطلبات مشروعك وتقديم استشارة تقنية متكاملة وخطة عمل واضحة.
+                        </p>
+
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-neonCyan">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400">البريد الإلكتروني الرسمي</div>
+                                    <div class="font-bold text-white">hello@vortex-dev.io</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-neonPurple">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400">المشروع السحابي</div>
+                                    <div class="font-bold text-white">Glitch Arcade • glitch-arcade-3ffb0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="contact-form" class="bg-darkBg/80 backdrop-blur-md p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-5">
+                        <div>
+                            <label for="user-name" class="block text-sm font-medium text-slate-300 mb-2">الاسم الكامل</label>
+                            <input type="text" id="user-name" required placeholder="أدخل اسمك الكريم"
+                                class="w-full px-4 py-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-neonCyan transition-colors">
+                        </div>
+
+                        <div>
+                            <label for="user-email" class="block text-sm font-medium text-slate-300 mb-2">البريد الإلكتروني</label>
+                            <input type="email" id="user-email" required placeholder="name@company.com"
+                                class="w-full px-4 py-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-neonCyan transition-colors">
+                        </div>
+
+                        <div>
+                            <label for="service-type" class="block text-sm font-medium text-slate-300 mb-2">نوع الخدمة المطلوبة</label>
+                            <select id="service-type"
+                                class="w-full px-4 py-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white focus:outline-none focus:border-neonCyan transition-colors">
+                                <option value="منصة ويب متكاملة">تطوير منصة ويب متكاملة</option>
+                                <option value="حلول ذكاء اصطناعي">دمج حلول الذكاء الاصطناعي</option>
+                                <option value="تطبيق جوال">تطوير تطبيقات الهواتف الذكية</option>
+                                <option value="استشارة تقنية">استشارة تقنية وبنية سحابية</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="user-message" class="block text-sm font-medium text-slate-300 mb-2">تفاصيل المشروع</label>
+                            <textarea id="user-message" rows="3" required placeholder="حدثنا باختصار عن أهداف مشروعك..."
+                                class="w-full px-4 py-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-neonCyan transition-colors"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 rounded-xl font-bold text-base bg-gradient-to-r from-neonCyan via-neonBlue to-neonPurple text-darkBg shadow-lg shadow-neonCyan/20 hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer">
+                            إرسال الطلب الآن
+                        </button>
+                    </form>
+                </div>
+            </div>
         </section>
     </main>
 
-    <!-- نافذة "ابدأ مشروعك الآن" الحقيقية -->
+    <!-- ==================== التذييل (Footer) ==================== -->
+    <footer class="relative z-10 border-t border-slate-800/80 bg-darkBg/90 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-neonCyan"></i>
+                <span class="font-black text-lg text-white">فورتكس ديف</span>
+                <span class="text-slate-500 text-sm mr-2">© 2026 جميع الحقوق محفوظة</span>
+            </div>
+            <div class="flex items-center gap-5 text-slate-400">
+                <a href="#" aria-label="X" class="hover:text-neonCyan transition-colors"><i class="fa-brands fa-x-twitter text-lg"></i></a>
+                <a href="#" aria-label="GitHub" class="hover:text-neonCyan transition-colors"><i class="fa-brands fa-github text-lg"></i></a>
+                <a href="#" aria-label="LinkedIn" class="hover:text-neonCyan transition-colors"><i class="fa-brands fa-linkedin text-lg"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== نافذة "ابدأ مشروعك الآن" (اسم + وصف + ملف) ==================== -->
     <div id="start-project-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <div class="bg-cardBg border border-slate-700 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-5">
             <div class="flex items-center justify-between">
-                <h2 class="text-xl font-black text-white">ابدأ مشروعك الآن</h2>
+                <h3 class="text-xl font-black text-white">ابدأ مشروعك الآن</h3>
                 <button onclick="closeStartProjectModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
@@ -188,30 +441,17 @@
             <form id="project-submit-form" class="space-y-4">
                 <div>
                     <label for="project-title" class="block text-xs font-bold text-slate-300 mb-1.5">اسم المشروع</label>
-                    <input type="text" id="project-title" required maxlength="100" placeholder="مثال: لعبة سباق الفضاء" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white">
+                    <input type="text" id="project-title" required maxlength="100" placeholder="مثال: منصة ألعاب تفاعلية" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white">
                 </div>
-
-                <div>
-                    <label for="project-category" class="block text-xs font-bold text-slate-300 mb-1.5">نوع المشروع</label>
-                    <select id="project-category" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white">
-                        <option value="game">لعبة ويب / HTML5</option>
-                        <option value="website">موقع / واجهة ويب</option>
-                        <option value="tool">أداة أو سكربت</option>
-                    </select>
-                </div>
-
                 <div>
                     <label for="project-desc" class="block text-xs font-bold text-slate-300 mb-1.5">وصف المشروع</label>
-                    <textarea id="project-desc" rows="4" required maxlength="1500" placeholder="اشرح فكرة المشروع، طريقة التشغيل، وأي ملاحظات للأدمن..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white"></textarea>
+                    <textarea id="project-desc" rows="4" required maxlength="1500" placeholder="اكتب تفاصيل المشروع..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white"></textarea>
                 </div>
-
                 <div>
                     <label for="project-file" class="block text-xs font-bold text-slate-300 mb-1.5">ملف المشروع (ZIP, HTML, JSON, PDF, TXT — حد أقصى 10MB)</label>
                     <input type="file" id="project-file" required accept=".zip,.html,.htm,.json,.pdf,.txt,.rar,.7z" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 file:ml-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-neonCyan file:text-darkBg file:font-bold">
                 </div>
-
                 <div id="project-upload-progress" class="hidden text-xs text-neonCyan font-bold">جاري رفع المشروع...</div>
-
                 <button type="submit" id="project-submit-btn" class="w-full py-3.5 rounded-xl font-black bg-gradient-to-r from-neonCyan to-neonBlue text-darkBg cursor-pointer">
                     إرسال المشروع إلى الأدمن
                 </button>
@@ -219,17 +459,29 @@
         </div>
     </div>
 
-    <!-- نافذة تنبيه عامة -->
-    <div id="custom-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-cardBg border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl">
-            <h3 id="modal-title" class="text-lg font-black text-white mb-2">إشعار</h3>
-            <p id="modal-body" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
-            <button onclick="closeModal()" class="w-full py-2.5 rounded-xl font-bold bg-neonCyan text-darkBg cursor-pointer">حسناً</button>
+    <!-- ==================== نافذة منبثقة مخصصة (Modal) ==================== -->
+    <div id="custom-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-cardBg border border-slate-700 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div id="modal-icon" class="w-12 h-12 rounded-2xl bg-neonCyan/15 text-neonCyan flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <button onclick="closeModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <h3 id="modal-title" class="text-xl font-bold text-white mb-2">تم بنجاح</h3>
+            <p id="modal-body" class="text-slate-400 text-sm leading-relaxed mb-6">تمت العملية بنجاح.</p>
+            <button onclick="closeModal()" class="w-full py-3 rounded-xl font-bold bg-gradient-to-r from-neonCyan to-neonBlue text-darkBg hover:opacity-95 transition-opacity cursor-pointer">
+                حسناً، فهمت
+            </button>
         </div>
     </div>
 
+    <!-- ==================== Firebase SDK v10+ (مفاتيح Glitch Arcade) ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import {
             getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection,
@@ -248,6 +500,8 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        try { if (location.protocol !== 'file:') getAnalytics(app); } catch (_) {}
+
         const auth = getAuth(app);
         const db = getFirestore(app);
         const storage = getStorage(app);
@@ -268,13 +522,104 @@
 
         function setAdminView(enabled) {
             isAdminUser = enabled;
-            document.getElementById('admin-panel').classList.toggle('hidden', !enabled);
-            document.getElementById('nav-admin-link').classList.toggle('hidden', !enabled);
+            document.getElementById('dashboard').classList.toggle('hidden', !enabled);
+            document.getElementById('nav-dashboard-link').classList.toggle('hidden', !enabled);
+            document.getElementById('mobile-dashboard-link').classList.toggle('hidden', !enabled);
         }
+
+        function renderRealBars(items) {
+            const container = document.getElementById('chart-bars');
+            const maxVal = Math.max(1, ...items.map(i => i.value));
+            container.innerHTML = items.map(item => {
+                const pct = Math.max(8, Math.round((item.value / maxVal) * 100));
+                return `
+                    <div class="flex-1 flex flex-col items-center gap-2">
+                        <span class="text-xs font-bold text-neonCyan">${item.value}</span>
+                        <div class="w-full bg-slate-800 h-28 rounded-t-xl flex items-end overflow-hidden">
+                            <div class="w-full bg-gradient-to-t from-neonPurple to-neonCyan rounded-t-xl transition-all duration-500" style="height:${pct}%"></div>
+                        </div>
+                        <span class="text-[11px] text-slate-400">${item.label}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.refreshRealTelemetry = async function () {
+            if (!isAdminUser) return;
+            const icon = document.getElementById('refresh-icon');
+            icon.classList.add('animate-spin');
+
+            try {
+                const [usersSnap, subsSnap, allGamesSnap, liveGamesSnap, rowsSnap] = await Promise.all([
+                    getCountFromServer(collection(db, 'users')),
+                    getCountFromServer(collection(db, 'project_submissions')),
+                    getCountFromServer(collection(db, 'games')),
+                    getCountFromServer(query(collection(db, 'games'), where('status', '==', 'live'))),
+                    getDocs(query(collection(db, 'project_submissions'), orderBy('createdAt', 'desc'), limit(20)))
+                ]);
+
+                const usersCount = usersSnap.data().count;
+                const subsCount = subsSnap.data().count;
+                const totalGames = allGamesSnap.data().count;
+                const liveGames = liveGamesSnap.data().count;
+                const approval = totalGames > 0 ? Math.round((liveGames / totalGames) * 100) : 0;
+
+                document.getElementById('stat-users').textContent = usersCount.toLocaleString();
+                document.getElementById('stat-submissions').textContent = subsCount.toLocaleString();
+                document.getElementById('stat-live-games').textContent = liveGames.toLocaleString();
+                document.getElementById('stat-approval').textContent = `${approval}%`;
+                document.getElementById('stat-approval-bar').style.width = `${approval}%`;
+
+                renderRealBars([
+                    { label: 'Users', value: usersCount },
+                    { label: 'Projects', value: subsCount },
+                    { label: 'Live', value: liveGames }
+                ]);
+
+                const listEl = document.getElementById('admin-submissions-list');
+                if (rowsSnap.empty) {
+                    listEl.innerHTML = '<div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-slate-400">لا توجد مشاريع مرسلة بعد.</div>';
+                } else {
+                    listEl.innerHTML = rowsSnap.docs.map(d => {
+                        const item = d.data();
+                        const linkHtml = item.fileUrl
+                            ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener" class="text-neonCyan underline text-xs font-bold">تحميل: ${escapeHtml(item.fileName || 'ملف')}</a>`
+                            : `<span class="text-xs text-amber-400">ملف: ${escapeHtml(item.fileName || 'غير مرفق')}</span>`;
+                        return `
+                            <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <div class="font-bold text-white">${escapeHtml(item.title || 'بدون اسم')} <span class="text-[11px] text-neonCyan font-mono">(${escapeHtml(item.status || 'pending_admin')})</span></div>
+                                    <div class="text-xs text-slate-400 mt-1">${escapeHtml(item.description || '')}</div>
+                                    <div class="text-[11px] text-slate-500 mt-1">المرسل: ${escapeHtml(item.ownerName || item.ownerUid || '')} · ${linkHtml}</div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button onclick="adminSetSubmissionStatus('${d.id}', 'approved')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold cursor-pointer">قبول</button>
+                                    <button onclick="adminSetSubmissionStatus('${d.id}', 'rejected')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold cursor-pointer">رفض</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                showModal('تعذّر تحميل الإحصائيات', err?.message || 'راجع قواعد Firestore.');
+            } finally {
+                icon.classList.remove('animate-spin');
+            }
+        };
+
+        window.adminSetSubmissionStatus = async function (docId, nextStatus) {
+            if (!isAdminUser) return;
+            await updateDoc(doc(db, 'project_submissions', docId), {
+                status: nextStatus,
+                reviewedBy: currentUser.uid,
+                reviewedAt: serverTimestamp()
+            });
+            await refreshRealTelemetry();
+        };
 
         window.openStartProjectModal = function () {
             if (!currentUser) {
-                showModal('تسجيل الدخول مطلوب', 'سجّل دخولك بحساب جوجل أولاً حتى يُربط المشروع بحسابك ويصل للأدمن.');
+                showModal('تسجيل الدخول مطلوب', 'سجّل دخولك أولاً حتى يُربط المشروع بحسابك ويصل للأدمن.');
                 return;
             }
             const m = document.getElementById('start-project-modal');
@@ -288,19 +633,80 @@
             m.classList.remove('flex');
         };
 
-        window.showModal = function (title, body) {
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-body').textContent = body;
-            const m = document.getElementById('custom-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        };
+        document.getElementById('project-submit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
 
-        window.closeModal = function () {
-            const m = document.getElementById('custom-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        };
+            const title = document.getElementById('project-title').value.trim();
+            const description = document.getElementById('project-desc').value.trim();
+            const file = document.getElementById('project-file').files?.[0];
+            if (!file) return;
+            if (file.size > MAX_FILE_BYTES) {
+                showModal('حجم الملف كبير', 'الحد الأقصى هو 10MB.');
+                return;
+            }
+
+            const btn = document.getElementById('project-submit-btn');
+            const progress = document.getElementById('project-upload-progress');
+            btn.disabled = true;
+            progress.classList.remove('hidden');
+
+            let fileUrl = '';
+            let storageError = '';
+            try {
+                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const storageRef = ref(storage, `project_submissions/${currentUser.uid}/${Date.now()}_${safeName}`);
+                await uploadBytes(storageRef, file);
+                fileUrl = await getDownloadURL(storageRef);
+            } catch (err) {
+                storageError = err?.message || 'تعذّر رفع الملف إلى Storage.';
+            }
+
+            try {
+                await addDoc(collection(db, 'project_submissions'), {
+                    title,
+                    description,
+                    fileName: file.name,
+                    fileSize: file.size,
+                    fileUrl,
+                    storageError,
+                    ownerUid: currentUser.uid,
+                    ownerName: currentUser.displayName || 'مستخدم',
+                    status: 'pending_admin',
+                    createdAt: serverTimestamp()
+                });
+                e.target.reset();
+                closeStartProjectModal();
+                showModal(
+                    'تم إرسال مشروعك للأدمن',
+                    fileUrl
+                        ? `تم رفع "${file.name}" وحفظ مشروع "${title}" للمراجعة.`
+                        : `تم حفظ مشروع "${title}"، ورفع الملف يحتاج تفعيل قواعد Firebase Storage.`
+                );
+                if (isAdminUser) await refreshRealTelemetry();
+            } catch (err) {
+                showModal('تعذّر الإرسال', err?.message || 'راجع قواعد Firestore.');
+            } finally {
+                btn.disabled = false;
+                progress.classList.add('hidden');
+            }
+        });
+
+        async function ensureUserDocAndRole(user) {
+            const refDoc = doc(db, 'users', user.uid);
+            const snap = await getDoc(refDoc);
+            if (!snap.exists()) {
+                await setDoc(refDoc, {
+                    uid: user.uid,
+                    displayName: user.displayName || 'مستخدم',
+                    photoURL: user.photoURL || '',
+                    role: 'player',
+                    createdAt: serverTimestamp()
+                });
+                return 'player';
+            }
+            return snap.data()?.role || 'player';
+        }
 
         window.App = {
             user: null,
@@ -323,175 +729,28 @@
             }
         };
 
-        async function ensureUserDocAndGetRole(user) {
-            const userRef = doc(db, 'users', user.uid);
-            const snap = await getDoc(userRef);
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+            document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => menu.classList.add('hidden')));
 
-            if (!snap.exists()) {
-                // رتبة افتراضية player دائماً؛ الأدمن يُعيّن يدوياً من Firebase Console فقط
-                await setDoc(userRef, {
-                    uid: user.uid,
-                    displayName: user.displayName || 'مستخدم',
-                    photoURL: user.photoURL || '',
-                    role: 'player',
-                    createdAt: serverTimestamp()
-                });
-                return 'player';
-            }
-            return snap.data()?.role || 'player';
-        }
-
-        window.refreshAdminData = async function () {
-            if (!isAdminUser) return;
-            const icon = document.getElementById('refresh-icon');
-            icon.classList.add('animate-spin');
-
-            try {
-                const [usersCount, subsCount, liveGamesCount, reqCount, subsSnap] = await Promise.all([
-                    getCountFromServer(collection(db, 'users')),
-                    getCountFromServer(collection(db, 'project_submissions')),
-                    getCountFromServer(query(collection(db, 'games'), where('status', '==', 'live'))),
-                    getCountFromServer(collection(db, 'contact_requests')),
-                    getDocs(query(collection(db, 'project_submissions'), orderBy('createdAt', 'desc'), limit(30)))
-                ]);
-
-                document.getElementById('stat-users').textContent = String(usersCount.data().count);
-                document.getElementById('stat-submissions').textContent = String(subsCount.data().count);
-                document.getElementById('stat-live-games').textContent = String(liveGamesCount.data().count);
-                document.getElementById('stat-requests').textContent = String(reqCount.data().count);
-
-                const listEl = document.getElementById('admin-submissions-list');
-                if (subsSnap.empty) {
-                    listEl.innerHTML = '<div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 text-slate-400">لا توجد مشاريع مرسلة بعد.</div>';
-                } else {
-                    listEl.innerHTML = subsSnap.docs.map(d => {
-                        const item = d.data();
-                        const fileLink = item.fileUrl
-                            ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener" class="text-neonCyan underline font-bold">تحميل الملف (${escapeHtml(item.fileName || 'ملف')})</a>`
-                            : `<span class="text-amber-400 text-xs">ملف: ${escapeHtml(item.fileName || 'غير مرفق')}</span>`;
-                        return `
-                            <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                <div class="space-y-1">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="font-black text-white">${escapeHtml(item.title || 'بدون عنوان')}</span>
-                                        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-neonCyan font-bold">${escapeHtml(item.status || 'pending_admin')}</span>
-                                    </div>
-                                    <p class="text-xs text-slate-400">${escapeHtml(item.description || '')}</p>
-                                    <div class="text-[11px] text-slate-500">المرسل: ${escapeHtml(item.ownerName || item.ownerUid || '')} · النوع: ${escapeHtml(item.category || '')}</div>
-                                    <div class="pt-1">${fileLink}</div>
-                                </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <button onclick="adminUpdateSubmission('${d.id}', 'approved')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-bold cursor-pointer">قبول</button>
-                                    <button onclick="adminUpdateSubmission('${d.id}', 'rejected')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold cursor-pointer">رفض</button>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
+            document.getElementById('contact-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await addDoc(collection(db, 'contact_requests'), {
+                        name: document.getElementById('user-name').value.trim(),
+                        email: document.getElementById('user-email').value.trim(),
+                        service: document.getElementById('service-type').value,
+                        message: document.getElementById('user-message').value.trim(),
+                        createdAt: serverTimestamp()
+                    });
+                    e.target.reset();
+                    showModal('تم الإرسال', 'تم حفظ رسالتك في قاعدة بيانات Glitch Arcade.');
+                } catch (err) {
+                    showModal('تعذّر الإرسال', err?.message || 'حاول مرة أخرى.');
                 }
-            } catch (err) {
-                showModal('تعذّر تحميل بيانات الأدمن', err?.message || 'تحقق من صلاحيات Firestore.');
-            } finally {
-                icon.classList.remove('animate-spin');
-            }
-        };
-
-        window.adminUpdateSubmission = async function (docId, nextStatus) {
-            if (!isAdminUser) return;
-            try {
-                await updateDoc(doc(db, 'project_submissions', docId), {
-                    status: nextStatus,
-                    reviewedBy: currentUser.uid,
-                    reviewedAt: serverTimestamp()
-                });
-                await refreshAdminData();
-            } catch (err) {
-                showModal('خطأ في التحديث', err?.message || 'تعذّر تحديث حالة المشروع.');
-            }
-        };
-
-        document.getElementById('project-submit-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!currentUser) return;
-
-            const title = document.getElementById('project-title').value.trim();
-            const category = document.getElementById('project-category').value;
-            const description = document.getElementById('project-desc').value.trim();
-            const fileInput = document.getElementById('project-file');
-            const file = fileInput.files && fileInput.files[0];
-
-            if (!file) {
-                showModal('الملف مطلوب', 'اختر ملف المشروع قبل الإرسال.');
-                return;
-            }
-            if (file.size > MAX_FILE_BYTES) {
-                showModal('حجم الملف كبير', 'الحد الأقصى لرفع الملف هو 10MB.');
-                return;
-            }
-
-            const btn = document.getElementById('project-submit-btn');
-            const progressEl = document.getElementById('project-upload-progress');
-            btn.disabled = true;
-            progressEl.classList.remove('hidden');
-            progressEl.textContent = 'جاري رفع ملف المشروع...';
-
-            let fileUrl = '';
-            let storageError = '';
-
-            try {
-                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                const storageRef = ref(storage, `project_submissions/${currentUser.uid}/${Date.now()}_${safeName}`);
-                await uploadBytes(storageRef, file);
-                fileUrl = await getDownloadURL(storageRef);
-            } catch (err) {
-                storageError = err?.message || 'تعذّر رفع الملف إلى Storage.';
-            }
-
-            try {
-                await addDoc(collection(db, 'project_submissions'), {
-                    title,
-                    category,
-                    description,
-                    fileName: file.name,
-                    fileSize: file.size,
-                    fileUrl,
-                    storageError,
-                    ownerUid: currentUser.uid,
-                    ownerName: currentUser.displayName || 'مستخدم',
-                    status: 'pending_admin',
-                    createdAt: serverTimestamp()
-                });
-
-                e.target.reset();
-                closeStartProjectModal();
-                showModal(
-                    'تم إرسال مشروعك للأدمن',
-                    fileUrl
-                        ? `تم رفع "${file.name}" وحفظ مشروع "${title}" للمراجعة.`
-                        : `تم حفظ بيانات مشروع "${title}"، لكن رفع الملف يحتاج تفعيل/قواعد Firebase Storage.`
-                );
-                if (isAdminUser) await refreshAdminData();
-            } catch (err) {
-                showModal('تعذّر إرسال المشروع', err?.message || 'تحقق من قواعد Firestore.');
-            } finally {
-                btn.disabled = false;
-                progressEl.classList.add('hidden');
-            }
-        });
-
-        document.getElementById('contact-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            try {
-                await addDoc(collection(db, 'contact_requests'), {
-                    name: document.getElementById('contact-name').value.trim(),
-                    email: document.getElementById('contact-email').value.trim(),
-                    message: document.getElementById('contact-message').value.trim(),
-                    createdAt: serverTimestamp()
-                });
-                e.target.reset();
-                showModal('تم الإرسال', 'تم استلام رسالتك بنجاح.');
-            } catch (err) {
-                showModal('تعذّر الإرسال', err?.message || 'حاول مرة أخرى.');
-            }
+            });
         });
 
         onAuthStateChanged(auth, async (user) => {
@@ -505,7 +764,7 @@
             const avatarEl = document.getElementById('userAvatar');
 
             if (!user) {
-                btn.textContent = 'دخول بجوجل';
+                btn.textContent = 'تسجيل الدخول';
                 chip.classList.add('hidden');
                 setAdminView(false);
                 return;
@@ -521,14 +780,32 @@
             }
 
             try {
-                const role = await ensureUserDocAndGetRole(user);
+                const role = await ensureUserDocAndRole(user);
                 const admin = role === 'admin';
                 setAdminView(admin);
-                if (admin) await refreshAdminData();
+                if (admin) await refreshRealTelemetry();
             } catch (_) {
                 setAdminView(false);
             }
         });
+
+        window.showModal = function (title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = message;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.openDemoModal = function () {
+            showModal('مرحباً بك في فورتكس ديف', 'استخدم "ابدأ مشروعك الآن" لإرسال اسم المشروع والوصف والملف مباشرة للأدمن.');
+        };
+
+        window.closeModal = function () {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
     </script>
     <script src="./avatar-store.js"></script>
     <script src="./avatar-picker.js"></script>
